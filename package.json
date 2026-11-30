@@ -1,0 +1,17 @@
+{
+  "name": "net-aokaze-osulink",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "tauri": "tauri",
+    "build:linux": "bash scripts/build-appimage.sh",
+    "build:appimage": "bash scripts/build-appimage.sh",
+    "build:windows": "tauri build --bundles nsis,msi",
+    "build:windows:exe": "bash scripts/build-executable.sh",
+    "build:windows:installer": "bash scripts/build-executable.sh --installer"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

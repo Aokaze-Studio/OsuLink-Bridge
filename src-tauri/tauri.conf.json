@@ -1,0 +1,53 @@
+{
+  "productName": "OsuLink Bridge",
+  "version": "0.1.0",
+  "identifier": "net.aokaze.osulink.bridge",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "OsuLink Bridge",
+        "width": 1040,
+        "height": 720,
+        "minWidth": 860,
+        "minHeight": 600,
+        "center": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["appimage", "nsis", "msi"],
+    "publisher": "Aokaze Studio",
+    "copyright": "© 2026 Aokaze Studio",
+    "category": "Utility",
+    "shortDescription": "Remote beatmap downloads for osu!lazer",
+    "longDescription": "Pairs with OsuLink on Android, downloads beatmap archives and imports them into osu!lazer.",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Indonesian", "English"],
+        "displayLanguageSelector": false
+      }
+    },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.ico"
+    ]
+  }
+}

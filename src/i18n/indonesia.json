@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "name": "Bahasa Indonesia",
+    "code": "id"
+  },
+  "app": {
+    "loading": "Menyiapkan…"
+  },
+  "nav": {
+    "aria": "Bagian Bridge",
+    "pair": "Koneksi",
+    "devices": "Perangkat"
+  },
+  "pair": {
+    "eyebrow": "KODE",
+    "hint": "Ketik kode ini di OsuLink Android → <strong>Koneksi</strong> → <strong>Kode</strong>."
+  },
+  "devices": {
+    "eyebrow": "PERANGKAT",
+    "title": "Tersimpan",
+    "lead": "Semua perangkat yang pernah terhubung dengan Bridge.",
+    "empty": "Belum ada perangkat yang terhubung.",
+    "defaultName": "Perangkat OsuLink",
+    "lastSeen": "Terakhir aktif {time}",
+    "forget": "Lupakan",
+    "forgetAria": "Lupakan {name}"
+  },
+  "pending": {
+    "eyebrow": "PERMINTAAN KONEKSI",
+    "title": "Setujui Koneksi",
+    "defaultName": "Perangkat OsuLink",
+    "expires": "Kedaluwarsa dalam {seconds} detik",
+    "reject": "Tolak",
+    "accept": "Terima",
+    "request": "Perangkat {name} meminta izin untuk terhubung kepada kamu."
+  },
+  "confirm": {
+    "eyebrow": "KONFIRMASI",
+    "forgetEyebrow": "LUPAKAN PERANGKAT",
+    "title": "Lupakan perangkat?",
+    "message": "{name} akan dilupakan. Perangkat tersebut harus melakukan penyambungan ulang untuk dapat terhubung kembali.",
+    "messageGeneric": "Perangkat ini akan dilupakan dan harus melakukan penyambungan ulang untuk terhubung kembali.",
+    "cancel": "Batal",
+    "accept": "Lupakan"
+  },
+  "vpn": {
+    "eyebrow": "JARINGAN",
+    "title": "VPN terdeteksi",
+    "body": "VPN \"{name}\" aktif. VPN dapat memblokir deteksi dan koneksi Bridge di Wi-Fi yang sama. Matikan VPN atau izinkan akses LAN, lalu coba lagi.",
+    "close": "Tutup"
+  },
+  "toast": {
+    "pairAccepted": "Permintaan penyambungan disetujui.",
+    "pairRejected": "Permintaan penyambungan ditolak.",
+    "pairExpired": "Permintaan penyambungan telah kedaluwarsa.",
+    "pairError": "Gagal memproses penyambungan.",
+    "unpairDone": "Perangkat berhasil dilupakan.",
+    "unpairNotFound": "Perangkat tidak ditemukan.",
+    "unpairError": "Gagal memutuskan sambungan perangkat."
+  },
+  "time": {
+    "justNow": "baru saja",
+    "minutesAgo": "{count} menit lalu",
+    "hoursAgo": "{count} jam lalu",
+    "daysAgo": "{count} hari lalu"
+  },
+  "settings": {
+    "button": "Pengaturan",
+    "openAria": "Buka pengaturan",
+    "eyebrow": "PENGATURAN",
+    "title": "Bridge",
+    "close": "Tutup",
+    "language": "Bahasa",
+    "languageDescription": "Pilih bahasa tampilan Bridge.",
+    "languageAria": "Pilih bahasa",
+    "autostart": "Jalankan otomatis saat sistem dinyalakan",
+    "autostartDescription": "Jalankan Bridge secara otomatis saat masuk ke desktop.",
+    "autostartAria": "Jalankan OsuLink Bridge saat sistem dinyalakan",
+    "autostartUnavailable": "Pengaturan sistem tidak tersedia.",
+    "saving": "Menyimpan…",
+    "autostartOn": "Auto start aktif.",
+    "autostartOff": "Auto start nonaktif.",
+    "autostartError": "Gagal menyimpan pengaturan."
+  }
+}

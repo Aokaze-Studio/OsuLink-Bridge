@@ -1,0 +1,215 @@
+name: Release
+
+# Pola mengikuti folia-major: satu job validasi versi, satu matrix build, satu
+# job publish. Hasil build selalu masuk ke release tetap `bridge-latest`, jadi
+# tidak ada release uji / release per commit — tautan unduhan tidak berubah.
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bridge-release
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RELEASE_TAG: bridge-latest
+  RELEASE_TITLE: OsuLink Bridge
+
+jobs:
+  # Menjaga keempat sumber versi tetap sama. Kalau tidak sama, build dihentikan
+  # supaya nama AppImage/installer tidak berbeda dengan versi aplikasi.
+  validate:
+    name: Validate version sources
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.versions.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check version consistency
+        id: versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('fs');
+          const read = (path) => fs.readFileSync(path, 'utf8');
+          const semver = /^\d+\.\d+\.\d+$/;
+
+          const pkg = JSON.parse(read('package.json'));
+          const lock = JSON.parse(read('package-lock.json'));
+          const conf = JSON.parse(read('src-tauri/tauri.conf.json'));
+          const cargo = read('src-tauri/Cargo.toml').match(/^version\s*=\s*"([^"]+)"/m);
+
+          const sources = {
+            'package.json': pkg.version,
+            'package-lock.json': lock.version,
+            'package-lock.json (packages[""])': lock.packages && lock.packages[''] ? lock.packages[''].version : undefined,
+            'src-tauri/tauri.conf.json': conf.version,
+            'src-tauri/Cargo.toml': cargo && cargo[1],
+          };
+
+          const unique = new Set(Object.values(sources));
+          if (unique.size !== 1) {
+            const detail = Object.entries(sources).map(([file, value]) => `  ${file}: ${value ?? '(tidak ada)'}`).join('\n');
+            throw new Error(`Versi harus sama di semua sumber:\n${detail}`);
+          }
+
+          const version = [...unique][0];
+          if (!semver.test(version || '')) {
+            throw new Error(`Versi harus format A.B.C (dapat ${version}).`);
+          }
+
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
+          console.log(`Versi: ${version}`);
+          NODE
+
+  build:
+    name: Build ${{ matrix.key }}
+    needs: validate
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: linux-appimage
+            os: ubuntu-22.04
+            bundle: appimage
+            artifact: src-tauri/target/release/bundle/appimage/*.AppImage
+          - key: windows-nsis
+            os: windows-latest
+            bundle: nsis
+            artifact: src-tauri/target/release/bundle/nsis/*-setup.exe
+          - key: macos-dmg
+            os: macos-latest
+            bundle: dmg
+            artifact: src-tauri/target/release/bundle/dmg/*.dmg
+    env:
+      # Runner tidak punya FUSE; linuxdeploy/appimagetool harus dijalankan
+      # dengan mode extract-and-run.
+      APPIMAGE_EXTRACT_AND_RUN: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libxdo-dev \
+            libssl-dev \
+            libfuse2 \
+            file
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build ${{ matrix.bundle }}
+        run: npm run tauri -- build --bundles ${{ matrix.bundle }}
+
+      - name: Show artifact
+        shell: bash
+        run: ls -lh ${{ matrix.artifact }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.key }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+          retention-days: 14
+
+  # Mengganti seluruh isi satu release tetap: aset lama dihapus supaya tidak
+  # menumpuk saat nama berkas berubah mengikuti versi.
+  release:
+    name: Publish release
+    needs:
+      - validate
+      - build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/release-notes.md
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate release notes
+        shell: bash
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          TAG: ${{ env.RELEASE_TAG }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('fs');
+          const template = fs.readFileSync('.github/release-notes.md', 'utf8');
+          const values = {
+            VERSION: process.env.VERSION,
+            TAG: process.env.TAG,
+            SHA: process.env.SHA,
+          };
+          const notes = Object.entries(values).reduce(
+            (text, [key, value]) => text.split(`{{${key}}}`).join(value || ''),
+            template,
+          );
+          fs.writeFileSync('release-notes.md', `${notes.trim()}\n`);
+          NODE
+
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG ada, isinya diganti."
+            gh release edit "$RELEASE_TAG" \
+              --title "$RELEASE_TITLE" \
+              --notes-file release-notes.md \
+              --latest
+            gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' |
+              while IFS= read -r asset; do
+                [ -n "$asset" ] && gh release delete-asset "$RELEASE_TAG" "$asset" --yes
+              done
+          else
+            echo "Membuat release $RELEASE_TAG."
+            gh release create "$RELEASE_TAG" \
+              --title "$RELEASE_TITLE" \
+              --notes-file release-notes.md \
+              --target "$GITHUB_SHA" \
+              --latest
+          fi
+
+          gh release upload "$RELEASE_TAG" dist/* --clobber
+          gh release view "$RELEASE_TAG" --json url --jq '.url'

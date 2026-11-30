@@ -1,0 +1,61 @@
+.stage {
+  flex: 1;
+}
+
+.tab-panel.is-entering {
+  animation: panel-enter 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pair-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: 8px 0 24px;
+  text-align: center;
+}
+
+.pin-card {
+  width: 100%;
+  padding: 22px 20px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 102, 171, 0.14), transparent 70%),
+    var(--surface);
+  text-align: center;
+}
+
+.pin {
+  margin: 6px 0 4px;
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  font-size: clamp(40px, 9vw, 56px);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: var(--pink);
+}
+
+.pin-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.pin-hint strong {
+  color: var(--text);
+  font-weight: 650;
+}

@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "name": "日本語",
+    "code": "ja"
+  },
+  "app": {
+    "loading": "ブリッジを準備しています…"
+  },
+  "nav": {
+    "aria": "ブリッジのセクション",
+    "pair": "ペアリング",
+    "devices": "デバイス"
+  },
+  "pair": {
+    "eyebrow": "ペアリングコード",
+    "hint": "OsuLink Android でこのコードを入力 → <strong>ペアリング</strong> → <strong>コード</strong>。"
+  },
+  "devices": {
+    "eyebrow": "保存済み",
+    "title": "デバイス",
+    "lead": "このブリッジとペアリングしたすべてのスマートフォン。",
+    "empty": "ペアリング済みのスマートフォンはまだありません。",
+    "defaultName": "OsuLink デバイス",
+    "lastSeen": "最終アクティブ: {time}",
+    "forget": "解除",
+    "forgetAria": "{name} を解除"
+  },
+  "pending": {
+    "eyebrow": "ペアリングリクエスト",
+    "title": "ペアリングを承認",
+    "defaultName": "OsuLink スマートフォン",
+    "expires": "有効期限: あと {seconds} 秒",
+    "reject": "拒否",
+    "accept": "承認",
+    "request": "デバイス {name} が接続をリクエストしています。"
+  },
+  "confirm": {
+    "eyebrow": "確認",
+    "forgetEyebrow": "デバイスを解除",
+    "title": "デバイスを解除しますか？",
+    "message": "{name} を解除します。再接続するには、そのスマートフォンでもう一度ペアリングする必要があります。",
+    "messageGeneric": "このデバイスを解除します。再接続するには、もう一度ペアリングする必要があります。",
+    "cancel": "キャンセル",
+    "accept": "解除"
+  },
+  "vpn": {
+    "eyebrow": "ネットワーク",
+    "title": "VPN を検出しました",
+    "body": "VPN「{name}」が有効です。VPN は同じ Wi-Fi 上の Bridge の検出と接続をブロックすることがあります。VPN をオフにするか LAN アクセスを許可して、もう一度お試しください。",
+    "close": "閉じる"
+  },
+  "toast": {
+    "pairAccepted": "デバイスを承認しました。",
+    "pairRejected": "リクエストを拒否しました。",
+    "pairExpired": "リクエストの有効期限が切れています。",
+    "pairError": "ペアリングの処理に失敗しました。",
+    "unpairDone": "デバイスを解除しました。",
+    "unpairNotFound": "デバイスが見つかりません。",
+    "unpairError": "デバイスの切断に失敗しました。"
+  },
+  "time": {
+    "justNow": "たった今",
+    "minutesAgo": "{count} 分前",
+    "hoursAgo": "{count} 時間前",
+    "daysAgo": "{count} 日前"
+  },
+  "settings": {
+    "button": "設定",
+    "openAria": "設定を開く",
+    "eyebrow": "設定",
+    "title": "ブリッジ設定",
+    "close": "閉じる",
+    "language": "言語",
+    "languageDescription": "ブリッジの表示言語を選択します。",
+    "languageAria": "言語を選択",
+    "autostart": "起動時に自動で開始",
+    "autostartDescription": "デスクトップにサインインしたときにブリッジを自動で起動します。",
+    "autostartAria": "起動時に OsuLink Bridge を開始",
+    "autostartUnavailable": "システム設定を利用できません。",
+    "saving": "保存中…",
+    "autostartOn": "起動時に有効です。",
+    "autostartOff": "自動では実行されません。",
+    "autostartError": "設定の保存に失敗しました。"
+  }
+}

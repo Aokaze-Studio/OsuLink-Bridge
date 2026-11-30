@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "name": "English (US)",
+    "code": "en"
+  },
+  "app": {
+    "loading": "Getting ready…"
+  },
+  "nav": {
+    "aria": "Bridge section",
+    "pair": "Connection",
+    "devices": "Devices"
+  },
+  "pair": {
+    "eyebrow": "CODE",
+    "hint": "Enter this code in OsuLink Android → <strong>Connection</strong> → <strong>Code</strong>."
+  },
+  "devices": {
+    "eyebrow": "DEVICES",
+    "title": "Saved",
+    "lead": "All devices that have connected to the Bridge.",
+    "empty": "No devices connected yet.",
+    "defaultName": "OsuLink Device",
+    "lastSeen": "Last active {time}",
+    "forget": "Forget",
+    "forgetAria": "Forget {name}"
+  },
+  "pending": {
+    "eyebrow": "CONNECTION REQUEST",
+    "title": "Approve Connection",
+    "defaultName": "OsuLink Device",
+    "expires": "Expires in {seconds} seconds",
+    "reject": "Reject",
+    "accept": "Accept",
+    "request": "Device {name} is requesting permission to connect to you."
+  },
+  "confirm": {
+    "eyebrow": "CONFIRMATION",
+    "forgetEyebrow": "FORGET DEVICE",
+    "title": "Forget device?",
+    "message": "{name} will be forgotten. The device must reconnect to establish a new connection.",
+    "messageGeneric": "This device will be forgotten and must reconnect to establish a new connection.",
+    "cancel": "Cancel",
+    "accept": "Forget"
+  },
+  "vpn": {
+    "eyebrow": "NETWORK",
+    "title": "VPN detected",
+    "body": "VPN \"{name}\" is active. A VPN can block Bridge discovery and connections on the same Wi-Fi. Turn off the VPN or allow LAN access, then try again.",
+    "close": "Close"
+  },
+  "toast": {
+    "pairAccepted": "Connection request approved.",
+    "pairRejected": "Connection request rejected.",
+    "pairExpired": "Connection request has expired.",
+    "pairError": "Failed to process connection.",
+    "unpairDone": "Device has been forgotten.",
+    "unpairNotFound": "Device not found.",
+    "unpairError": "Failed to disconnect the device."
+  },
+  "time": {
+    "justNow": "just now",
+    "minutesAgo": "{count} minutes ago",
+    "hoursAgo": "{count} hours ago",
+    "daysAgo": "{count} days ago"
+  },
+  "settings": {
+    "button": "Settings",
+    "openAria": "Open settings",
+    "eyebrow": "SETTINGS",
+    "title": "Bridge",
+    "close": "Close",
+    "language": "Language",
+    "languageDescription": "Choose the Bridge display language.",
+    "languageAria": "Choose language",
+    "autostart": "Run automatically when system starts",
+    "autostartDescription": "Run the Bridge automatically when you sign in to the desktop.",
+    "autostartAria": "Run OsuLink Bridge when system starts",
+    "autostartUnavailable": "System settings are unavailable.",
+    "saving": "Saving…",
+    "autostartOn": "Auto start active.",
+    "autostartOff": "Auto start inactive.",
+    "autostartError": "Failed to save settings."
+  }
+}

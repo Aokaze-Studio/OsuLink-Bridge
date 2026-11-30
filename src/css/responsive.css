@@ -1,0 +1,26 @@
+@media (max-width: 800px) {
+  .page {
+    padding: 20px;
+  }
+
+}
+
+@media (max-height: 700px) and (min-width: 801px) {
+  .page {
+    padding-top: 18px;
+  }
+
+  .topbar {
+    margin-bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
