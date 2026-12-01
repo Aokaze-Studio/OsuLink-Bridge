@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
 #
-# Build the Windows executable for OsuLink Bridge.
+# Build the Windows installer for OsuLink Bridge.
 #
-# Di Windows (Git Bash / MSYS2) script ini memanggil NSIS bawaan Tauri dan
-# menghasilkan installer `*-setup.exe`. Di Linux/macOS script ini melakukan
-# cross-compile ke `x86_64-pc-windows-msvc` memakai cargo-xwin sehingga
-# menghasilkan `OsuLink Bridge.exe` tanpa installer (NSIS cross bisa dipakai
-# kalau `makensis`, `llvm-rc` dan `lld` tersedia).
+# Satu hasil build Windows: installer NSIS `*-setup.exe`.
+# Di Windows (Git Bash / MSYS2) script ini memanggil NSIS bawaan Tauri.
+# Di Linux script ini melakukan cross-compile ke `x86_64-pc-windows-msvc`
+# memakai cargo-xwin; installer NSIS ikut dibuat kalau `makensis`, `llvm-rc`
+# dan `lld` tersedia, kalau tidak hanya `OsuLink Bridge.exe`.
 #
 # Pemakaian:
-#   ./scripts/build-executable.sh               # Windows: installer NSIS; Linux/macOS: .exe saja
+#   ./scripts/build-executable.sh               # installer NSIS
 #   ./scripts/build-executable.sh --installer   # paksa installer NSIS
-#   ./scripts/build-executable.sh --no-bundle   # paksa hanya .exe (tanpa installer)
-#   ./scripts/build-executable.sh --msi         # MSI (hanya bisa di Windows)
+#   ./scripts/build-executable.sh --no-bundle   # hanya .exe (tanpa installer)
 #   ./scripts/build-executable.sh --target aarch64-pc-windows-msvc
 #   ./scripts/build-executable.sh --clean
 #
@@ -20,7 +19,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-BUNDLE="auto" # auto | nsis | msi | none
+BUNDLE="auto" # auto | nsis | none
 TARGET="x86_64-pc-windows-msvc"
 CLEAN=0
 
@@ -32,7 +31,6 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --installer) BUNDLE="nsis" ;;
         --no-bundle | --exe-only) BUNDLE="none" ;;
-        --msi) BUNDLE="msi" ;;
         --target) TARGET="${2:?--target butuh nilai triple}"; shift ;;
         --target=*) TARGET="${1#*=}" ;;
         --clean) CLEAN=1 ;;
@@ -50,7 +48,6 @@ host_raw="$(uname -s)"
 case "$host_raw" in
     MINGW* | MSYS* | CYGWIN*) host_kind="windows" ;;
     Linux) host_kind="linux" ;;
-    Darwin) host_kind="macos" ;;
     *)
         echo "host tidak didukung: $host_raw" >&2
         exit 1
@@ -80,7 +77,6 @@ fi
 if [[ "$host_kind" == "windows" ]]; then
     case "$BUNDLE" in
         auto) bundles="nsis" ;;
-        msi) bundles="msi" ;;
         none) bundles="" ;;
         *) bundles="$BUNDLE" ;;
     esac
@@ -93,11 +89,6 @@ if [[ "$host_kind" == "windows" ]]; then
     fi
     out_dir="src-tauri/target/release"
 else
-    if [[ "$BUNDLE" == "msi" ]]; then
-        echo "MSI (WiX) hanya bisa dibuat di Windows. Gunakan --installer atau --no-bundle." >&2
-        exit 2
-    fi
-
     require rustup
     if ! rustup target list --installed | grep -qx "$TARGET"; then
         echo "==> Menambahkan target Rust $TARGET"
@@ -149,7 +140,7 @@ if [[ -d "$out_dir/bundle" ]]; then
     while IFS= read -r file; do
         echo "  $file"
         found=1
-    done < <(find "$out_dir/bundle" -type f \( -name '*.exe' -o -name '*.msi' \) | sort)
+    done < <(find "$out_dir/bundle" -type f -name '*.exe' | sort)
 fi
 if [[ "$found" == 0 ]]; then
     while IFS= read -r file; do
@@ -158,6 +149,6 @@ if [[ "$found" == 0 ]]; then
     done < <(find "$out_dir" -maxdepth 1 -type f -name '*.exe' | sort)
 fi
 if [[ "$found" == 0 ]]; then
-    echo "  (tidak ada .exe/.msi yang ditemukan di $out_dir)" >&2
+            echo "  (tidak ada .exe yang ditemukan di $out_dir)" >&2
     exit 1
 fi
