@@ -24,6 +24,7 @@ mod env;
 mod game;
 mod http;
 mod link;
+mod logging;
 
 use http::{
     downloads::{import_download, list_downloads},
@@ -300,6 +301,8 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    logging::install_panic_hook();
+
     tauri::Builder::default()
 
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -316,8 +319,9 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
 
             let download_dir = std::env::temp_dir().join(DOWNLOAD_DIR_NAME);
-            let _ = std::fs::remove_dir_all(&download_dir);
             std::fs::create_dir_all(&download_dir)?;
+            clean_download_dir(&download_dir);
+            logging::init(app.handle(), &download_dir);
 
             let _ = std::fs::remove_dir_all(data_dir.join("downloads"));
             if let Ok(cache_dir) = app.path().app_cache_dir() {
@@ -328,9 +332,9 @@ pub fn run() {
                 Ok(()) => true,
                 Err(error) => {
 
-                    eprintln!(
-                        "OsuLink: ikon tray tidak bisa dibuat ({error}); jendela tetap ditampilkan."
-                    );
+                    logging::warn(format!(
+                        "ikon tray tidak dapat dibuat ({error}); jendela tetap ditampilkan"
+                    ));
                     false
                 }
             };
@@ -405,7 +409,11 @@ pub fn run() {
             pair_accept,
             pair_reject,
             unpair_device,
-            set_bridge_language
+            set_bridge_language,
+            bridge_log,
+            bridge_log_text,
+            bridge_crash,
+            restart_bridge
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
@@ -419,4 +427,42 @@ fn greet(name: &str) -> String {
 #[tauri::command]
 fn set_bridge_language(language: String, state: tauri::State<'_, AppState>) {
     state.link.set_language(&language);
+}
+
+#[tauri::command]
+fn bridge_log(level: String, message: String) {
+    logging::log_level(&level, message);
+}
+
+#[tauri::command]
+fn bridge_log_text() -> String {
+    logging::read_file()
+}
+
+#[tauri::command]
+fn bridge_crash(message: String) {
+    logging::crash(message);
+}
+
+#[tauri::command]
+fn restart_bridge(app: tauri::AppHandle) {
+    logging::info("bridge dimulai ulang dari halaman log");
+    app.restart();
+}
+
+fn clean_download_dir(dir: &Path) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        if entry.file_name() == std::ffi::OsStr::new(logging::LOG_FILE_NAME) {
+            continue;
+        }
+        let path = entry.path();
+        if path.is_dir() {
+            let _ = std::fs::remove_dir_all(&path);
+        } else {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
 }

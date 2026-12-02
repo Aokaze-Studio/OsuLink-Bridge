@@ -1,19 +1,11 @@
 {
-  "meta": {
-    "name": "English (US)",
-    "code": "en"
-  },
   "app": {
     "loading": "Getting ready…"
   },
   "nav": {
     "aria": "Bridge section",
-    "pair": "Connection",
-    "devices": "Devices"
-  },
-  "pair": {
-    "eyebrow": "CODE",
-    "hint": "Enter this code in OsuLink Android → <strong>Connection</strong> → <strong>Code</strong>."
+    "devices": "Devices",
+    "settings": "Settings"
   },
   "devices": {
     "eyebrow": "DEVICES",
@@ -42,12 +34,6 @@
     "messageGeneric": "This device will be forgotten and must reconnect to establish a new connection.",
     "cancel": "Cancel",
     "accept": "Forget"
-  },
-  "vpn": {
-    "eyebrow": "NETWORK",
-    "title": "VPN detected",
-    "body": "VPN \"{name}\" is active. A VPN can block Bridge discovery and connections on the same Wi-Fi. Turn off the VPN or allow LAN access, then try again.",
-    "close": "Close"
   },
   "toast": {
     "pairAccepted": "Connection request approved.",

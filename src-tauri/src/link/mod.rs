@@ -26,8 +26,9 @@ use tokio::{
 };
 use tokio_rustls::TlsAcceptor;
 
+use crate::logging;
 use crate::env::{
-    LINK_CERT_FILE, LINK_IDENTITY_FILE, LINK_KEY_FILE, LINK_PIN_FILE, LINK_PORT, LINK_TRUSTED_FILE,
+    LINK_CERT_FILE, LINK_IDENTITY_FILE, LINK_KEY_FILE, LINK_PORT, LINK_TRUSTED_FILE,
     LINK_VERSION, MAX_CLOCK_SKEW_SECS, MAX_PACKET_BYTES, PAIRING_TIMEOUT_SECS,
 };
 
@@ -61,12 +62,8 @@ pub struct LinkInfo {
     pub device_id: String,
     pub device_name: String,
     pub port: u16,
-
-    pub pin: String,
     pub running: bool,
     pub error: Option<String>,
-
-    pub vpn: Option<String>,
     pub trusted: Vec<TrustedView>,
     pub pending: Vec<PendingView>,
 }
@@ -98,7 +95,6 @@ pub struct LinkState {
     identity: Identity,
     tls: Arc<rustls::ServerConfig>,
     bridge: BridgeConfig,
-    pin: String,
     data_dir: PathBuf,
     trusted: Mutex<HashMap<String, TrustedDevice>>,
     pending: Mutex<HashMap<String, PendingPair>>,
@@ -114,7 +110,6 @@ impl LinkState {
 
         std::fs::create_dir_all(data_dir).map_err(|e| format!("create link dir: {e}"))?;
         let identity = load_identity(data_dir, &bridge.name)?;
-        let pin = load_pin(data_dir);
         let key_der = std::fs::read(data_dir.join(LINK_KEY_FILE))
             .map_err(|e| format!("read link key: {e}"))?;
 
@@ -129,7 +124,6 @@ impl LinkState {
             identity,
             tls: Arc::new(tls),
             bridge,
-            pin,
             data_dir: data_dir.to_path_buf(),
             trusted: Mutex::new(load_trusted(data_dir)),
             pending: Mutex::new(HashMap::new()),
@@ -149,6 +143,7 @@ impl LinkState {
             "en" | "ja" => language,
             _ => "id",
         };
+
         *self.language.lock().unwrap() = next.to_string();
 
         if let Some(app) = self.app.lock().unwrap().clone() {
@@ -160,10 +155,8 @@ impl LinkState {
         let app = self.app.lock().unwrap().clone();
         let Some(app) = app else { return };
         use tauri_plugin_notification::NotificationExt;
-
         let language = self.language.lock().unwrap().clone();
         let (title, body) = notification_text(&language, device_name);
-
         let _ = app
             .notification()
             .builder()
@@ -224,6 +217,7 @@ impl LinkState {
             items.sort_by(|a, b| b.last_seen.cmp(&a.last_seen));
             items
         };
+
         let pending = {
             let mut map = self.pending.lock().unwrap();
             map.retain(|_, request| now.saturating_sub(request.created_at) < PAIRING_TIMEOUT_SECS);
@@ -242,10 +236,8 @@ impl LinkState {
             device_id: self.identity.device_id.clone(),
             device_name: self.identity.name.clone(),
             port: LINK_PORT,
-            pin: self.pin.clone(),
             running: self.running.load(Ordering::Relaxed),
             error: self.last_error.lock().unwrap().clone(),
-            vpn: vpn_interface(),
             trusted,
             pending,
         }
@@ -259,6 +251,7 @@ impl LinkState {
                 None => None,
             }
         };
+
         match sender {
             Some(tx) => tx.send(accept).is_ok(),
             None => false,
@@ -270,6 +263,7 @@ impl LinkState {
             let mut map = self.trusted.lock().unwrap();
             map.remove(device_id).is_some()
         };
+
         if removed {
             self.persist_trusted();
         }
@@ -282,6 +276,7 @@ impl LinkState {
         if device_id.is_empty() {
             return false;
         }
+
         let map = self.trusted.lock().unwrap();
         map.contains_key(device_id)
     }
@@ -291,13 +286,17 @@ impl LinkState {
             let map = self.trusted.lock().unwrap();
             map.values().cloned().collect()
         };
+
         match serde_json::to_vec_pretty(&devices) {
             Ok(bytes) => {
                 if let Err(err) = std::fs::write(self.data_dir.join(LINK_TRUSTED_FILE), bytes) {
-                    eprintln!("OsuLink: could not save trusted devices: {err}");
+                    logging::warn(format!("perangkat tepercaya tidak dapat disimpan: {err}"));
                 }
             }
-            Err(err) => eprintln!("OsuLink: could not serialise trusted devices: {err}"),
+
+            Err(err) => logging::warn(format!(
+                "perangkat tepercaya tidak dapat diserialisasi: {err}"
+            )),
         }
     }
 
@@ -323,12 +322,12 @@ impl LinkState {
         let socket = match UdpSocket::bind((Ipv4Addr::UNSPECIFIED, LINK_PORT)).await {
             Ok(socket) => socket,
             Err(err) => {
-                self.set_error(format!("discovery port {LINK_PORT} unavailable: {err}"));
+                self.set_error(format!("port pencarian perangkat {LINK_PORT} tidak tersedia: {err}"));
                 return;
             }
         };
-        let _ = socket.set_broadcast(true);
 
+        let _ = socket.set_broadcast(true);
         let packet = self.identity_packet().to_string();
         let mut ticker = tokio::time::interval(Duration::from_secs(3));
         let mut buffer = vec![0u8; 64 * 1024];
@@ -344,6 +343,7 @@ impl LinkState {
                         let _ = socket.send_to(packet.as_bytes(), SocketAddr::from((subnet, LINK_PORT))).await;
                     }
                 }
+
                 received = socket.recv_from(&mut buffer) => {
                     let Ok((len, peer)) = received else { continue };
                     let Ok(message) = serde_json::from_slice::<Value>(&buffer[..len]) else { continue };
@@ -360,13 +360,13 @@ impl LinkState {
         let listener = match TcpListener::bind((Ipv4Addr::UNSPECIFIED, LINK_PORT)).await {
             Ok(listener) => listener,
             Err(err) => {
-                self.set_error(format!("link port {LINK_PORT} unavailable: {err}"));
+                self.set_error(format!("port Link {LINK_PORT} tidak tersedia: {err}"));
                 return;
             }
         };
         self.running.store(true, Ordering::Relaxed);
         self.last_error.lock().unwrap().take();
-        eprintln!("OsuLink: link listening on {LINK_PORT}");
+        logging::info(format!("link mendengarkan di port {LINK_PORT}"));
 
         loop {
             match listener.accept().await {
@@ -374,12 +374,12 @@ impl LinkState {
                     let state = self.clone();
                     tokio::spawn(async move {
                         if let Err(err) = state.handle(stream, peer).await {
-                            eprintln!("OsuLink: link session {peer} ended: {err}");
+                            logging::warn(format!("sesi link {peer} berakhir: {err}"));
                         }
                     });
                 }
                 Err(err) => {
-                    self.set_error(format!("link accept failed: {err}"));
+                    self.set_error(format!("penerimaan koneksi Link gagal: {err}"));
                     tokio::time::sleep(Duration::from_millis(500)).await;
                 }
             }
@@ -387,7 +387,7 @@ impl LinkState {
     }
 
     fn set_error(&self, message: String) {
-        eprintln!("OsuLink: {message}");
+        logging::error(message.clone());
         *self.last_error.lock().unwrap() = Some(message);
     }
 
@@ -396,11 +396,10 @@ impl LinkState {
         let tls = acceptor
             .accept(stream)
             .await
-            .map_err(|e| format!("TLS handshake: {e}"))?;
+            .map_err(|e| format!("negosiasi TLS gagal: {e}"))?;
 
         let (reader, mut writer) = tokio::io::split(tls);
         let mut reader = BufReader::with_capacity(16 * 1024, reader);
-        let mut session_device: Option<String> = None;
 
         loop {
             let packet = match read_packet(&mut reader).await? {
@@ -439,7 +438,6 @@ impl LinkState {
                             _ => false,
                         }
                     };
-                    session_device = Some(device_id.clone());
 
                     send_packet(
                         &mut writer,
@@ -481,18 +479,6 @@ impl LinkState {
                         continue;
                     }
 
-                    let code = text(&body, "code");
-
-                    if code.is_empty() || code != self.pin {
-                        send_error_code(
-                            &mut writer,
-                            "bad_pin",
-                            "Kode pairing salah. Periksa kode 5 digit di PC.",
-                        )
-                        .await?;
-                        continue;
-                    }
-
                     let known_token = {
                         let mut map = self.trusted.lock().unwrap();
                         map.get_mut(&device_id).map(|device| {
@@ -505,7 +491,6 @@ impl LinkState {
                     };
                     if let Some(link_token) = known_token {
                         self.persist_trusted();
-                        session_device = Some(device_id.clone());
                         self.send_pair_accepted(&mut writer, &link_token).await?;
                         continue;
                     }
@@ -588,28 +573,8 @@ impl LinkState {
                         );
                     }
                     self.persist_trusted();
-                    session_device = Some(device_id.clone());
 
                     self.send_pair_accepted(&mut writer, &link_token).await?;
-                }
-                "osulink.unpair" => {
-                    let device_id = session_device.clone().or_else(|| {
-                        let claimed = text(&body, "deviceId");
-                        (!claimed.is_empty()).then_some(claimed)
-                    });
-                    let removed = device_id
-                        .as_deref()
-                        .map(|id| self.unpair(id))
-                        .unwrap_or(false);
-                    send_packet(
-                        &mut writer,
-                        &json!({
-                            "type": "osulink.unpair.result",
-                            "version": LINK_VERSION,
-                            "body": { "ok": removed }
-                        }),
-                    )
-                    .await?;
                 }
                 "osulink.ping" => {
                     send_packet(
@@ -678,22 +643,6 @@ fn load_identity(data_dir: &Path, name: &str) -> Result<Identity, String> {
     })
 }
 
-fn load_pin(data_dir: &Path) -> String {
-    let path = data_dir.join(LINK_PIN_FILE);
-
-    if let Ok(existing) = std::fs::read_to_string(&path) {
-        let trimmed = existing.trim();
-        if trimmed.len() == 5 && trimmed.chars().all(|c| c.is_ascii_digit()) {
-            return trimmed.to_string();
-        }
-    }
-
-    let value = u32::from_str_radix(&crate::random_hex(4), 16).unwrap_or(0) % 100_000;
-    let pin = format!("{value:05}");
-    let _ = std::fs::write(path, &pin);
-    pin
-}
-
 fn load_trusted(data_dir: &Path) -> HashMap<String, TrustedDevice> {
     let raw = match std::fs::read(data_dir.join(LINK_TRUSTED_FILE)) {
         Ok(raw) => raw,
@@ -757,21 +706,6 @@ where
     .await
 }
 
-async fn send_error_code<W>(writer: &mut W, code: &str, message: &str) -> Result<(), String>
-where
-    W: tokio::io::AsyncWrite + Unpin,
-{
-    send_packet(
-        writer,
-        &json!({
-            "type": "osulink.error",
-            "version": LINK_VERSION,
-            "body": { "code": code, "message": message }
-        }),
-    )
-    .await
-}
-
 fn text(body: &Value, key: &str) -> String {
     body.get(key)
         .and_then(Value::as_str)
@@ -794,53 +728,6 @@ fn now_secs() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_secs())
         .unwrap_or(0)
-}
-
-fn vpn_interface() -> Option<String> {
-    let interfaces = local_ip_address::list_afinet_netifas().ok()?;
-    let mut names: Vec<String> = Vec::new();
-
-    for (name, address) in interfaces {
-        let lower = name.to_ascii_lowercase();
-        if lower == "lo" || lower.starts_with("lo0") {
-            continue;
-        }
-        if lower.contains("teredo")
-            || lower.contains("isatap")
-            || lower.contains("6to4")
-            || lower.starts_with("sit")
-            || lower.starts_with("ip6tnl")
-            || lower.contains("pseudo-interface")
-        {
-            continue;
-        }
-
-        let looks_vpn = [
-            "tun", "tap", "wg", "ppp", "utun", "ipsec", "nordlynx", "proton", "tailscale", "zt",
-            "vpn",
-        ]
-        .iter()
-        .any(|prefix| lower.starts_with(prefix))
-            || lower.contains("vpn")
-            || lower.contains("wireguard")
-            || lower.contains("tunnel");
-        if !looks_vpn {
-            continue;
-        }
-
-        let private_v4 = match address {
-            std::net::IpAddr::V4(v4) => {
-                v4.is_private()
-                    || (v4.octets()[0] == 100 && (64..=127).contains(&v4.octets()[1]))
-            }
-            std::net::IpAddr::V6(_) => false,
-        };
-        if private_v4 && !names.iter().any(|existing| existing.eq_ignore_ascii_case(&name)) {
-            names.push(name);
-        }
-    }
-
-    names.into_iter().next()
 }
 
 fn notification_text(language: &str, device_name: &str) -> (String, String) {

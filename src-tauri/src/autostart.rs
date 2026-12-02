@@ -70,7 +70,7 @@ pub(crate) fn is_enabled() -> Result<bool, String> {
 pub(crate) fn enable() -> Result<bool, String> {
     let target = launch_target()?;
     let entry = entry_path().ok_or_else(|| {
-        "HOME/XDG_CONFIG_HOME tidak diketahui, autostart tidak bisa dipasang".to_string()
+        "HOME/XDG_CONFIG_HOME tidak diketahui, autostart tidak dapat diterapkan".to_string()
     })?;
 
     if let Some(dir) = entry.parent() {

@@ -1,19 +1,11 @@
 {
-  "meta": {
-    "name": "Bahasa Indonesia",
-    "code": "id"
-  },
   "app": {
     "loading": "Menyiapkan…"
   },
   "nav": {
     "aria": "Bagian Bridge",
-    "pair": "Koneksi",
-    "devices": "Perangkat"
-  },
-  "pair": {
-    "eyebrow": "KODE",
-    "hint": "Ketik kode ini di OsuLink Android → <strong>Koneksi</strong> → <strong>Kode</strong>."
+    "devices": "Perangkat",
+    "settings": "Pengaturan"
   },
   "devices": {
     "eyebrow": "PERANGKAT",
@@ -42,12 +34,6 @@
     "messageGeneric": "Perangkat ini akan dilupakan dan harus melakukan penyambungan ulang untuk terhubung kembali.",
     "cancel": "Batal",
     "accept": "Lupakan"
-  },
-  "vpn": {
-    "eyebrow": "JARINGAN",
-    "title": "VPN terdeteksi",
-    "body": "VPN \"{name}\" aktif. VPN dapat memblokir deteksi dan koneksi Bridge di Wi-Fi yang sama. Matikan VPN atau izinkan akses LAN, lalu coba lagi.",
-    "close": "Tutup"
   },
   "toast": {
     "pairAccepted": "Permintaan penyambungan disetujui.",

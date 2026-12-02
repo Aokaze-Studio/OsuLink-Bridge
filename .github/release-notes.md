@@ -8,7 +8,6 @@ HP, mengunduhnya, lalu mengimpornya ke osu!lazer.
   `libayatana-appindicator` (GNOME 40+ perlu ekstensi *AppIndicator Support*).
 - **Windows** — unduh `OsuLink Bridge_{{VERSION}}_x64-setup.exe`. Installer
   per-user, tidak butuh admin; aplikasi duduk di notification area.
-- **macOS** — unduh `OsuLink Bridge_{{VERSION}}_x64.dmg`.
 
 Autostart: Linux memakai entri XDG `~/.config/autostart/net.aokaze.osulink.bridge.desktop`,
 Windows memakai `HKCU\...\Run`. Kalau AppImage dipindah, nyalakan ulang sakelar

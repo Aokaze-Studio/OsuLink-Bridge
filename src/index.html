@@ -16,50 +16,28 @@
                     <button
                         class="tab is-active"
                         type="button"
-                        id="tab-pair"
+                        id="tab-devices"
                         role="tab"
                         aria-selected="true"
-                        aria-controls="panel-pair"
+                        aria-controls="panel-devices"
                     >
-                        <span class="tab-label" data-i18n="nav.pair">Pair</span>
+                        <span class="tab-label" data-i18n="nav.devices">Perangkat</span>
                     </button>
                     <button
                         class="tab"
                         type="button"
-                        id="tab-devices"
+                        id="tab-settings"
                         role="tab"
                         aria-selected="false"
-                        aria-controls="panel-devices"
+                        aria-controls="panel-settings"
                     >
-                        <span class="tab-label" data-i18n="nav.devices">Devices</span>
+                        <span class="tab-label" data-i18n="nav.settings">Pengaturan</span>
                     </button>
                     <span class="tab-indicator" aria-hidden="true"></span>
                 </nav>
-                <button
-                    class="icon-button"
-                    type="button"
-                    id="open-settings"
-                    aria-label="Buka pengaturan"
-                    title="Pengaturan"
-                    data-i18n-aria-label="settings.openAria"
-                    data-i18n-title="settings.button"
-                >
-                    <span class="gear-icon" aria-hidden="true"></span>
-                </button>
             </header>
             <main class="stage">
-                <section class="tab-panel pair-panel" id="panel-pair" role="tabpanel" aria-labelledby="tab-pair">
-                    <div class="pair-layout">
-                        <div class="pin-card">
-                            <p class="eyebrow" data-i18n="pair.eyebrow">KODE PAIRING</p>
-                            <p class="pin" id="pair-pin" aria-live="polite">-----</p>
-                            <p class="pin-hint" data-i18n-html="pair.hint">
-                                Ketik kode ini di OsuLink Android → <strong>Pairing</strong> → <strong>Kode</strong>.
-                            </p>
-                        </div>
-                    </div>
-                </section>
-                <section class="tab-panel" id="panel-devices" role="tabpanel" aria-labelledby="tab-devices" hidden>
+                <section class="tab-panel" id="panel-devices" role="tabpanel" aria-labelledby="tab-devices">
                     <article class="card devices-card">
                         <header class="card-head">
                             <div>
@@ -71,6 +49,40 @@
                         <div class="list device-list" id="trusted-list">
                             <p class="empty" data-i18n="devices.empty">Belum ada HP yang pairing.</p>
                         </div>
+                    </article>
+                </section>
+                <section class="tab-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+                    <article class="card settings-card">
+                        <header class="card-head">
+                            <div>
+                                <p class="eyebrow" data-i18n="settings.eyebrow">SETTINGS</p>
+                                <h2 data-i18n="settings.title">Pengaturan bridge</h2>
+                            </div>
+                        </header>
+                        <div class="setting-row">
+                            <div class="setting-copy">
+                                <h3 data-i18n="settings.language">Bahasa</h3>
+                                <p data-i18n="settings.languageDescription">Pilih bahasa tampilan bridge.</p>
+                            </div>
+                            <label class="select">
+                                <select id="language" aria-label="Pilih bahasa" data-i18n-aria-label="settings.languageAria">
+                                    <option value="id">Bahasa Indonesia</option>
+                                    <option value="en">English (US)</option>
+                                    <option value="ja">日本語</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-copy">
+                                <h3 data-i18n="settings.autostart">Auto start saat boot</h3>
+                                <p data-i18n="settings.autostartDescription">Jalankan bridge otomatis saat masuk ke desktop.</p>
+                            </div>
+                            <label class="switch"
+                                ><input type="checkbox" id="autostart" aria-label="Jalankan OsuLink Bridge saat boot" data-i18n-aria-label="settings.autostartAria" />
+                                <span class="switch-track" aria-hidden="true"></span
+                            ></label>
+                        </div>
+                        <p class="setting-status" id="autostart-status" aria-live="polite"></p>
                     </article>
                 </section>
             </main>
@@ -97,55 +109,6 @@
                 </div>
             </div>
         </div>
-        <div class="modal-overlay" id="vpn-card" hidden>
-            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="vpn-title">
-                <header class="modal-head">
-                    <p class="eyebrow" data-i18n="vpn.eyebrow">JARINGAN</p>
-                    <h3 class="modal-title" id="vpn-title" data-i18n="vpn.title">VPN terdeteksi</h3>
-                </header>
-                <p class="modal-body" id="vpn-message"></p>
-                <div class="modal-actions modal-actions-end">
-                    <button class="button" type="button" id="vpn-close" data-i18n="vpn.close">Tutup</button>
-                </div>
-            </div>
-        </div>
-        <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
-            <form method="dialog" class="dialog-card">
-                <header class="dialog-head">
-                    <div>
-                        <p class="eyebrow" data-i18n="settings.eyebrow">SETTINGS</p>
-                        <h2 id="settings-title" data-i18n="settings.title">Pengaturan bridge</h2>
-                    </div>
-                    <button class="icon-button dialog-close" type="submit" value="close" aria-label="Tutup" title="Tutup" data-i18n-aria-label="settings.close" data-i18n-title="settings.close">
-                        <span class="close-icon" aria-hidden="true"></span>
-                    </button>
-                </header>
-                <div class="setting-row">
-                    <div class="setting-copy">
-                        <h3 data-i18n="settings.language">Bahasa</h3>
-                        <p data-i18n="settings.languageDescription">Pilih bahasa tampilan bridge.</p>
-                    </div>
-                    <label class="select">
-                        <select id="language" aria-label="Pilih bahasa" data-i18n-aria-label="settings.languageAria">
-                            <option value="id">Bahasa Indonesia</option>
-                            <option value="en">English (US)</option>
-                            <option value="ja">日本語</option>
-                        </select>
-                    </label>
-                </div>
-                <div class="setting-row">
-                    <div class="setting-copy">
-                        <h3 data-i18n="settings.autostart">Auto start saat boot</h3>
-                        <p data-i18n="settings.autostartDescription">Jalankan bridge otomatis saat masuk ke desktop.</p>
-                    </div>
-                    <label class="switch"
-                        ><input type="checkbox" id="autostart" aria-label="Jalankan OsuLink Bridge saat boot" data-i18n-aria-label="settings.autostartAria" />
-                        <span class="switch-track" aria-hidden="true"></span
-                    ></label>
-                </div>
-                <p class="setting-status" id="autostart-status" aria-live="polite"></p>
-            </form>
-        </dialog>
         <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
         <div class="loading-screen" id="loading-screen" role="status" aria-live="polite">
             <span class="spinner spinner-large" aria-hidden="true"></span>

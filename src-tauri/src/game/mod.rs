@@ -10,6 +10,7 @@ use std::{
 };
 
 use crate::env::{GAME_PATH_ENV, LEGACY_GAME_PATH_ENV};
+use crate::logging;
 #[cfg(target_os = "linux")]
 use crate::env::{HOME_ENV, PATH_ENV};
 #[cfg(target_os = "windows")]
@@ -17,7 +18,7 @@ use crate::env::{LOCAL_APP_DATA_ENV, PROGRAM_FILES_ENV};
 
 pub(crate) fn launch_game(path: &Path) -> Result<String, String> {
     if !path.exists() {
-        return Err("downloaded file is missing".to_string());
+        return Err("berkas yang diunduh tidak ditemukan".to_string());
     }
     validate_osz(path)?;
 
@@ -38,10 +39,10 @@ pub(crate) fn launch_game(path: &Path) -> Result<String, String> {
                 .unwrap_or_else(|| "osu!".to_string());
             return launch_with_executable(&exe, &osz, &name);
         }
-        eprintln!(
-            "OsuLink: game executable override does not exist: {}",
+        logging::warn(format!(
+            "berkas program game pada OSULINK_GAME_PATH tidak ditemukan: {}",
             exe.display()
-        );
+        ));
     }
 
     if let Some(exe) = find_lazer_executable() {
@@ -66,13 +67,12 @@ pub(crate) fn launch_game(path: &Path) -> Result<String, String> {
         return result;
     }
 
-    eprintln!(
-        "OsuLink: no osu! executable was found. \
-         Set OSULINK_GAME_PATH to the osu!lazer or osu! stable executable."
+    logging::warn(
+        "berkas program osu! tidak ditemukan; atur OSULINK_GAME_PATH ke osu!lazer atau osu! stable",
     );
     Err(
         "osu! tidak ditemukan. Pastikan osu!lazer (atau osu! stable di Windows) \
-         terpasang, atau set OSULINK_GAME_PATH ke file executable osu!."
+         sudah terpasang, atau atur OSULINK_GAME_PATH ke berkas program osu!."
             .to_string(),
     )
 }
@@ -156,12 +156,11 @@ fn validate_osz(path: &Path) -> Result<(), String> {
 }
 
 fn launch_with_executable(exe: &Path, osz: &Path, client: &str) -> Result<String, String> {
-    eprintln!(
-        "OsuLink: sending {} to {} ({})",
+    logging::info(format!(
+        "mengirim {} ke {client} ({})",
         osz.display(),
-        client,
         exe.display()
-    );
+    ));
 
     let mut attempt = 0;
     loop {
@@ -204,17 +203,16 @@ fn launch_with_executable(exe: &Path, osz: &Path, client: &str) -> Result<String
                 return Ok(format!("{client} dibuka dan impor dimulai"));
             }
             Some(status) if attempt == 1 => {
-                eprintln!(
-                    "OsuLink: {} exited with {:?}, retrying import once",
-                    client,
+                logging::warn(format!(
+                    "{client} berhenti dengan status {:?}, mencoba impor sekali lagi",
                     status.code()
-                );
+                ));
                 std::thread::sleep(std::time::Duration::from_millis(1200));
             }
             Some(status) => {
                 schedule_focus();
                 return Err(format!(
-                    "{client} menolak impor (exit code {}). \
+                    "{client} menolak impor (kode keluar {}). \
                      Jika game baru dibuka, tunggu sampai menu utama lalu coba lagi.",
                     status.code().unwrap_or(-1)
                 ));
@@ -690,7 +688,6 @@ mod tests {
         assert!(!is_import_helper(Path::new("/home/user/osu-lazer.AppImage")));
 
         if let Some(path) = find_lazer_executable() {
-            eprintln!("selected osu! executable: {}", path.display());
             assert!(path.is_file());
             assert!(!is_import_helper(&path));
         }

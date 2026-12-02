@@ -1,8 +1,26 @@
 name: Release
 
-# Pola mengikuti folia-major: satu job validasi versi, satu matrix build, satu
-# job publish. Hasil build selalu masuk ke release tetap `bridge-latest`, jadi
-# tidak ada release uji / release per commit — tautan unduhan tidak berubah.
+# Rilis desktop OsuLink Bridge.
+#
+# Satu job validasi versi, satu matrix build (Linux + Windows), satu job publish.
+# Hasil build selalu masuk ke release tetap `bridge-latest`, jadi tautan unduhan
+# tidak berubah antar commit.
+#
+# Target yang didukung:
+#   - Linux   : AppImage   -> `OsuLink Bridge_<versi>_amd64.AppImage`
+#   - Windows : NSIS       -> `OsuLink Bridge_<versi>_x64-setup.exe` (satu installer)
+#   - macOS   : tidak didukung, sengaja tidak dibangun.
+#
+# Menyiapkan environment sendiri (di luar GitHub Actions):
+#   Linux   : sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file \
+#                                libxdo-dev libssl-dev libayatana-appindicator3-dev \
+#                                librsvg2-dev patchelf libfuse2
+#             Pasang Rust (rustup) + Node 20, lalu `npm ci`.
+#   Windows : pasang Rust MSVC toolchain + Node 20 + WebView2 (sudah ada di
+#             Windows 10/11), lalu `npm ci`.
+#   Android : pakai workflow terpisah (`android.yml` untuk CI, `android-release.yml`
+#             untuk rilis bertanda tangan). Secret yang dibutuhkan:
+#             ANDROID_KEYSTORE_BASE64, SIGN_ALIAS, SIGN_KEY_PASS, SIGN_STORE_PASS.
 on:
   push:
     branches:
@@ -23,8 +41,8 @@ env:
   RELEASE_TITLE: OsuLink Bridge
 
 jobs:
-  # Menjaga keempat sumber versi tetap sama. Kalau tidak sama, build dihentikan
-  # supaya nama AppImage/installer tidak berbeda dengan versi aplikasi.
+  # Menjaga semua sumber versi tetap sama supaya nama AppImage/installer tidak
+  # berbeda dengan versi aplikasi.
   validate:
     name: Validate version sources
     runs-on: ubuntu-latest
@@ -87,31 +105,32 @@ jobs:
             os: windows-latest
             bundle: nsis
             artifact: src-tauri/target/release/bundle/nsis/*-setup.exe
-          - key: macos-dmg
-            os: macos-latest
-            bundle: dmg
-            artifact: src-tauri/target/release/bundle/dmg/*.dmg
     env:
-      # Runner tidak punya FUSE; linuxdeploy/appimagetool harus dijalankan
-      # dengan mode extract-and-run.
+      # Runner tidak punya FUSE; linuxdeploy/appimagetool adalah AppImage dan
+      # harus dijalankan dengan mode extract-and-run.
       APPIMAGE_EXTRACT_AND_RUN: 1
     steps:
       - uses: actions/checkout@v4
 
+      # Versi paket ini yang membuat AppImage berhasil dibangun. Jangan pasang
+      # `libappindicator3-dev` bersama `libayatana-appindicator3-dev`: keduanya
+      # saling bertentangan di Ubuntu 22.04 dan membuat apt gagal (exit 100).
       - name: Install Linux dependencies
         if: matrix.os == 'ubuntu-22.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             libwebkit2gtk-4.1-dev \
-            libappindicator3-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
             patchelf \
             libxdo-dev \
             libssl-dev \
-            libfuse2 \
-            file
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libfuse2
 
       - uses: actions/setup-node@v4
         with:

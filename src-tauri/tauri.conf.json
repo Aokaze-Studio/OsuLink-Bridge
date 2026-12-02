@@ -24,7 +24,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["appimage", "nsis", "msi"],
+    "targets": ["appimage", "nsis"],
     "publisher": "Aokaze Studio",
     "copyright": "© 2026 Aokaze Studio",
     "category": "Utility",

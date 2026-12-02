@@ -1,0 +1,39 @@
+html,
+body {
+    margin: 0;
+    height: 100%;
+    background: #ffffff;
+    color: #000000;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    font-family: "Consolas", "Menlo", "DejaVu Sans Mono", monospace;
+}
+
+#log {
+    flex: 1;
+    overflow: auto;
+    padding: 16px 20px;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.line.is-error {
+    color: #c00000;
+}
+
+.line.is-warn {
+    color: #a07800;
+}
+
+footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #000000;
+}

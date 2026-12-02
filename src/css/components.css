@@ -183,17 +183,6 @@
   font-size: 13px;
 }
 
-/* Satu tombol tutup, rata kanan bawah (mis. peringatan VPN). */
-.modal-actions.modal-actions-end {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.modal-actions.modal-actions-end .button {
-  width: auto;
-  min-width: 120px;
-}
-
 .pair-request {
   padding: 0;
 }
@@ -225,7 +214,9 @@
   font-size: 13px;
 }
 
-.devices-card {
+.devices-card,
+.settings-card {
+  width: 100%;
   max-width: 760px;
   margin: 0 auto;
   padding: 24px;

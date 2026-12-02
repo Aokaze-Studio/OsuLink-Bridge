@@ -15,7 +15,7 @@ use axum::{
 use serde_json::json;
 
 use super::downloads::{get_download, import_download_http, start_download};
-use crate::{AppState, env::VERSION};
+use crate::{AppState, env::VERSION, logging};
 
 pub(crate) fn is_lan(ip: IpAddr) -> bool {
     match ip {
@@ -100,15 +100,15 @@ pub(crate) async fn serve(state: AppState) {
             )
             .await
             {
-                eprintln!("OsuLink Bridge server stopped: {err}");
+                logging::error(format!("server bridge berhenti: {err}"));
             }
         }
         Err(err) => {
-            eprintln!(
-                "OsuLink Bridge could not bind port {}: {err}. \
-                 Close the app using it or change DEFAULT_HTTP_PORT.",
+            logging::error(format!(
+                "server bridge tidak dapat memakai port {}: {err}. Tutup aplikasi yang \
+                 memakainya atau ubah DEFAULT_HTTP_PORT.",
                 state.port
-            );
+            ));
         }
     }
 }

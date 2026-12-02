@@ -1,19 +1,11 @@
 {
-  "meta": {
-    "name": "日本語",
-    "code": "ja"
-  },
   "app": {
     "loading": "ブリッジを準備しています…"
   },
   "nav": {
     "aria": "ブリッジのセクション",
-    "pair": "ペアリング",
-    "devices": "デバイス"
-  },
-  "pair": {
-    "eyebrow": "ペアリングコード",
-    "hint": "OsuLink Android でこのコードを入力 → <strong>ペアリング</strong> → <strong>コード</strong>。"
+    "devices": "デバイス",
+    "settings": "設定"
   },
   "devices": {
     "eyebrow": "保存済み",
@@ -42,12 +34,6 @@
     "messageGeneric": "このデバイスを解除します。再接続するには、もう一度ペアリングする必要があります。",
     "cancel": "キャンセル",
     "accept": "解除"
-  },
-  "vpn": {
-    "eyebrow": "ネットワーク",
-    "title": "VPN を検出しました",
-    "body": "VPN「{name}」が有効です。VPN は同じ Wi-Fi 上の Bridge の検出と接続をブロックすることがあります。VPN をオフにするか LAN アクセスを許可して、もう一度お試しください。",
-    "close": "閉じる"
   },
   "toast": {
     "pairAccepted": "デバイスを承認しました。",

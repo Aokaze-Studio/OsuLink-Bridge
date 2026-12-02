@@ -25,7 +25,6 @@ pub(crate) const LINK_IDENTITY_FILE: &str = "link-identity.json";
 pub(crate) const LINK_CERT_FILE: &str = "link-cert.der";
 pub(crate) const LINK_KEY_FILE: &str = "link-key.der";
 pub(crate) const LINK_TRUSTED_FILE: &str = "link-trusted.json";
-pub(crate) const LINK_PIN_FILE: &str = "link-pin.txt";
 
 pub(crate) const COMPUTER_NAME_ENV: &str = "COMPUTERNAME";
 pub(crate) const HOSTNAME_ENV: &str = "HOSTNAME";

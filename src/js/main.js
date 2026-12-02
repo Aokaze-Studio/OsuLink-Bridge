@@ -1,5 +1,23 @@
 const { invoke } = window.__TAURI__.core;
 
+function sendLog(level, scope, error) {
+    const message = `${scope}: ${error?.message ?? String(error)}`;
+    invoke("bridge_log", { level, message }).catch(() => {});
+}
+
+function reportCrash(reason) {
+    const detail = reason?.stack || reason?.message || String(reason);
+    invoke("bridge_crash", { message: `antarmuka: ${detail}` }).catch(() => {});
+}
+
+window.addEventListener("error", (event) => {
+    reportCrash(event.error ?? event.message);
+});
+
+window.addEventListener("unhandledrejection", (event) => {
+    reportCrash(event.reason);
+});
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
@@ -7,13 +25,11 @@ const app = $("#app");
 const tabs = $(".tabs");
 const loadingScreen = $("#loading-screen");
 const toast = $("#toast");
-const settingsDialog = $("#settings-dialog");
 const autostart = $("#autostart");
 const autostartStatus = $("#autostart-status");
 const languageSelect = $("#language");
-const vpnCard = $("#vpn-card");
 
-const state = { link: null, tab: "pair" };
+const state = { link: null, tab: "devices" };
 const rendered = { trusted: "", pendingStructure: "" };
 
 const LANGUAGE_STORAGE_KEY = "osulink.bridge.language";
@@ -35,7 +51,6 @@ let toastTimer = null;
 let autostartTimer = null;
 let panelAnimationTimer = null;
 let pendingUnpair = null;
-let vpnNoticeShown = false;
 let translations = {};
 let currentLanguage = DEFAULT_LANGUAGE;
 
@@ -78,17 +93,9 @@ function isSupportedLanguage(language) {
     return Object.prototype.hasOwnProperty.call(LANGUAGES, language);
 }
 
-function systemLanguage() {
-    const tag = (navigator.language || "").toLowerCase();
-    if (tag.startsWith("id")) return "id";
-    if (tag.startsWith("ja")) return "ja";
-    if (tag.startsWith("en")) return "en";
-    return DEFAULT_LANGUAGE;
-}
-
 function initialLanguage() {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    return isSupportedLanguage(saved) ? saved : systemLanguage();
+    return isSupportedLanguage(saved) ? saved : DEFAULT_LANGUAGE;
 }
 
 async function loadLanguage(language, { persist = true } = {}) {
@@ -110,7 +117,7 @@ async function loadLanguage(language, { persist = true } = {}) {
         window.requestAnimationFrame(moveTabIndicator);
         return true;
     } catch (error) {
-        console.error(error);
+        sendLog("error", "muat bahasa", error);
         if (next !== DEFAULT_LANGUAGE) return loadLanguage(DEFAULT_LANGUAGE, { persist });
         return false;
     }
@@ -184,7 +191,7 @@ function animatePanel(panel) {
 }
 
 function selectTab(tab, { animate = true } = {}) {
-    const next = tab === "devices" ? "devices" : "pair";
+    const next = tab === "settings" ? "settings" : "devices";
     const changed = state.tab !== next;
     state.tab = next;
 
@@ -195,29 +202,21 @@ function selectTab(tab, { animate = true } = {}) {
         element.tabIndex = active ? 0 : -1;
     });
 
-    $("#panel-pair").hidden = next !== "pair";
     $("#panel-devices").hidden = next !== "devices";
+    $("#panel-settings").hidden = next !== "settings";
     moveTabIndicator();
-
-    // Tab switching tanpa animasi panel.
 }
 
 function bindTabs() {
-    $("#tab-pair").addEventListener("click", () => selectTab("pair"));
     $("#tab-devices").addEventListener("click", () => selectTab("devices"));
+    $("#tab-settings").addEventListener("click", () => selectTab("settings"));
     tabs.addEventListener("keydown", (event) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
-        const next = state.tab === "pair" ? "devices" : "pair";
+        const next = state.tab === "devices" ? "settings" : "devices";
         selectTab(next);
         $(`#tab-${next}`).focus();
     });
-}
-
-function renderPin() {
-    const pin = state.link?.pin;
-    const element = $("#pair-pin");
-    if (element) element.textContent = pin || "-----";
 }
 
 function trustedMarkup(device) {
@@ -291,33 +290,15 @@ function renderPending() {
 }
 
 function renderAll() {
-    renderPin();
     renderTrusted();
     renderPending();
-    renderVpnNotice();
-}
-
-// VPN di desktop bisa mengubah routing LAN, jadi Bridge tidak terlihat dari HP.
-// Tampilkan sekali per sesi, dengan tombol tutup di kanan bawah.
-function renderVpnNotice() {
-    const vpn = state.link?.vpn;
-    if (!vpn || vpnNoticeShown) return;
-
-    vpnNoticeShown = true;
-    const message = $("#vpn-message");
-    if (message) message.textContent = t("vpn.body", { name: vpn });
-    if (vpnCard) vpnCard.hidden = false;
-}
-
-function closeVpnNotice() {
-    if (vpnCard) vpnCard.hidden = true;
 }
 
 async function refreshLink() {
     try {
         state.link = await invoke("link_info");
     } catch (error) {
-        console.error(error);
+        sendLog("error", "informasi koneksi", error);
     }
     renderAll();
 }
@@ -329,7 +310,7 @@ async function poll() {
         state.link = await invoke("link_info");
         renderAll();
     } catch (error) {
-        console.error(error);
+        sendLog("error", "pembaruan koneksi", error);
     }
 }
 
@@ -345,7 +326,7 @@ async function handlePairDecision(requestId, accept) {
             result ? "" : "warn",
         );
     } catch (error) {
-        console.error(error);
+        sendLog("error", "keputusan pemasangan perangkat", error);
         showToast(t("toast.pairError"), "error");
     }
 
@@ -393,7 +374,7 @@ async function handleUnpair(deviceId) {
         const removed = await invoke("unpair_device", { deviceId });
         showToast(removed ? t("toast.unpairDone") : t("toast.unpairNotFound"));
     } catch (error) {
-        console.error(error);
+        sendLog("error", "penghapusan perangkat", error);
         showToast(t("toast.unpairError"), "error");
     }
 
@@ -419,7 +400,7 @@ async function loadAutostart() {
     try {
         autostart.checked = await invoke("autostart_enabled");
     } catch (error) {
-        console.error(error);
+        sendLog("error", "baca autostart", error);
         setAutostartStatus(t("settings.autostartUnavailable"), "error");
     } finally {
         autostart.disabled = false;
@@ -437,7 +418,7 @@ async function saveAutostart(enabled) {
             autostart.checked ? t("settings.autostartOn") : t("settings.autostartOff"),
         );
     } catch (error) {
-        console.error(error);
+        sendLog("error", "simpan autostart", error);
         autostart.checked = previous;
         setAutostartStatus(t("settings.autostartError"), "error");
     } finally {
@@ -471,32 +452,8 @@ function bindEvents() {
     $("#confirm-card").addEventListener("click", (event) => {
         if (event.target.id === "confirm-card") closeUnpairConfirm();
     });
-    $("#vpn-close")?.addEventListener("click", closeVpnNotice);
-    vpnCard?.addEventListener("click", (event) => {
-        if (event.target === vpnCard) closeVpnNotice();
-    });
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && !$("#confirm-card").hidden) closeUnpairConfirm();
-    });
-
-    $("#open-settings").addEventListener("click", () => {
-        setAutostartStatus("");
-        if (typeof settingsDialog.showModal === "function") {
-            settingsDialog.showModal();
-        } else {
-            settingsDialog.setAttribute("open", "");
-        }
-        loadAutostart();
-    });
-
-    document.querySelector(".dialog-close")?.addEventListener("click", (event) => {
-        event.preventDefault();
-        settingsDialog.classList.add("is-closing");
-        window.setTimeout(() => {
-            if (typeof settingsDialog.close === "function") settingsDialog.close();
-            else settingsDialog.removeAttribute("open");
-            settingsDialog.classList.remove("is-closing");
-        }, 120);
     });
 
     autostart.addEventListener("change", () => saveAutostart(autostart.checked));
@@ -523,9 +480,10 @@ function bindEvents() {
 
 async function init() {
     bindEvents();
-    selectTab("pair", { animate: false });
+    selectTab("devices", { animate: false });
     await loadLanguage(initialLanguage(), { persist: false });
     await refreshLink();
+    await loadAutostart();
     renderAll();
     moveTabIndicator();
     void tabs.offsetWidth;
