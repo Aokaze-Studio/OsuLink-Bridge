@@ -1,6 +1,6 @@
 [package]
 name = "net-aokaze-osulink"
-version = "0.1.0"
+version = "0.0.1"
 description = "OsuLink Bridge — remote beatmap download and import for osu!lazer"
 authors = ["Aokaze Studio"]
 edition = "2024"

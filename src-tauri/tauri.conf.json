@@ -1,6 +1,6 @@
 {
   "productName": "OsuLink Bridge",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "identifier": "net.aokaze.osulink.bridge",
   "build": {
     "frontendDist": "../src"
