@@ -2,9 +2,11 @@
 
 # OsuLink Bridge
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Aokaze-Studio/OsuLink-Bridge)
+<a href="https://deepwiki.com/Aokaze-Studio/OsuLink-Bridge">
+    <img src="https://deepwiki.com/badge.svg">
+</a>
 
-[Discord OsuLink Community](https://discord.gg/sRjmAexq4k)
+[Gabung Discord OsuLink Community](https://discord.gg/sRjmAexq4k)
 
 Hai👋
 
