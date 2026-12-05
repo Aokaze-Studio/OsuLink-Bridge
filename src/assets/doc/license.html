@@ -1,0 +1,176 @@
+<!--
+  GNU Affero General Public License v3.0
+  Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
+-->
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <style>
+            body {
+                background-color: white;
+                font-size: 84%;
+                max-width: 1020px;
+            }
+            .product {
+                background-color: #c3d9ff;
+                border-radius: 5px;
+                margin-top: 16px;
+                overflow: auto;
+                padding: 2px;
+            }
+            .product .title {
+                float: left;
+                font-size: 110%;
+                font-weight: bold;
+                margin: 3px;
+            }
+            .product .show,
+            .product .homepage {
+                color: blue;
+                float: right;
+                margin: 3px;
+                text-align: right;
+                text-decoration: underline;
+            }
+            .licence {
+                background-color: #e8eef7;
+                border-radius: 3px;
+                clear: both;
+                padding: 16px;
+            }
+            .licence p {
+                margin: 0 0 12px;
+            }
+            .licence pre {
+                margin: 0;
+                white-space: pre-wrap;
+            }
+            input + label + div {
+                display: none;
+            }
+            input + label::after {
+                content: "show license";
+                cursor: pointer;
+            }
+            input:checked + label + div {
+                display: block;
+            }
+            input:checked + label::after {
+                content: "hide license";
+                cursor: pointer;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="license-list"></div>
+        <script>
+            (function () {
+                var root = document.getElementById("license-list");
+                var cache = {};
+
+                function showFailure(message) {
+                    root.textContent = message;
+                }
+
+                function loadText(file) {
+                    if (!file) return Promise.resolve("");
+                    if (!cache[file]) {
+                        cache[file] = fetch(file).then(function (response) {
+                            if (!response.ok) throw new Error("HTTP " + response.status + " for " + file);
+                            return response.text();
+                        });
+                    }
+                    return cache[file];
+                }
+
+                function render(products, texts) {
+                    products.forEach(function (product, index) {
+                        var card = document.createElement("div");
+                        card.className = "product";
+
+                        var title = document.createElement("span");
+                        title.className = "title";
+                        title.textContent = String(product.name || "");
+
+                        var toggle = document.createElement("input");
+                        toggle.type = "checkbox";
+                        toggle.id = "license-" + index;
+                        toggle.hidden = true;
+
+                        var homepage = document.createElement("a");
+                        homepage.className = "homepage";
+                        homepage.href = String(product.url || "");
+                        homepage.rel = "noopener noreferrer";
+                        homepage.textContent = "open >";
+
+                        var label = document.createElement("label");
+                        label.className = "show";
+                        label.htmlFor = toggle.id;
+
+                        var box = document.createElement("div");
+                        box.className = "licence";
+
+                        var copyright = document.createElement("p");
+                        copyright.textContent =
+                            "Copyright (c) " + String(product.years || "") + " " + String(product.owner || "");
+
+                        var license = document.createElement("p");
+                        license.textContent = String(product.license || "");
+
+                        var text = document.createElement("pre");
+                        text.textContent =
+                            String(product.text || "") ||
+                            String(texts[product.file] || "") ||
+                            "License text unavailable.";
+
+                        box.append(copyright, license, text);
+                        card.append(title, homepage, toggle, label, box);
+                        root.appendChild(card);
+                    });
+                }
+
+                fetch("license.json")
+                    .then(function (response) {
+                        if (!response.ok) throw new Error("HTTP " + response.status);
+                        return response.json();
+                    })
+                    .then(function (products) {
+                        if (!Array.isArray(products) || products.length === 0) {
+                            showFailure("Failed to load licenses.");
+                            return;
+                        }
+
+                        var files = [];
+                        products.forEach(function (product) {
+                            if (product.file && files.indexOf(product.file) === -1) files.push(product.file);
+                        });
+
+                        return Promise.all(
+                            files.map(function (file) {
+                                return loadText(file)
+                                    .then(function (value) {
+                                        return [file, value];
+                                    })
+                                    .catch(function (error) {
+                                        console.error("Failed to load license text", file, error);
+                                        return [file, ""];
+                                    });
+                            }),
+                        ).then(function (entries) {
+                            var texts = {};
+                            entries.forEach(function (entry) {
+                                texts[entry[0]] = entry[1];
+                            });
+                            render(products, texts);
+                        });
+                    })
+                    .catch(function (error) {
+                        console.error("Invalid license data", error);
+                        showFailure("Failed to load licenses.");
+                    });
+            })();
+        </script>
+    </body>
+</html>

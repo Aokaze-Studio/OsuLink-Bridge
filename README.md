@@ -2,9 +2,7 @@
 
 # OsuLink Bridge
 
-<a href="https://deepwiki.com/Aokaze-Studio/OsuLink-Bridge">
-    <img src="https://deepwiki.com/badge.svg">
-</a>
+[![DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Aokaze-Studio/OsuLink-Bridge)
 
 [Gabung Discord OsuLink Community](https://discord.gg/sRjmAexq4k)
 
@@ -22,7 +20,8 @@ sistem operasi yang di dukung :
 
 silahkan [download di sini](https://github.com/Aokaze-Studio/OsuLink-Bridge/releases). semoga tuhan memberikan saya kesehatan selalu untuk mengembangkan aplikasi ini sampai hadir 100% dengan logika dan UI yang stabil (dev by human).
 
-sekian ya, jika kamu ingin berkontribusi juga boleh, atau jika kamu ingin fork kodenya juga boleh, saya menggunakan lisensi [AGPLv3](LICENSE.md), tetapi jangan lupa dengan lisensi lainnya.
+sekian ya, jika kamu ingin berkontribusi juga boleh, atau jika kamu ingin fork kodenya juga boleh, saya menggunakan lisensi [AGPLv3](LICENSE.md), tetapi jangan lupa dengan lisensi lainnya,
+kamu dapat melihat apa saja [lisensi asset dan kode dalam proyek ini](THIRD_PARTY_LICENSES.md).
 
 ## INGAT!, OsuLink tidak pernah melakukan afiliasi maupun kerjasama dengan pihak ppy, kami hanya menyediakan layanan pendamping dan mengambil data melalui API resmi yang tersedia.
 

@@ -28,6 +28,9 @@ const toast = $("#toast");
 const autostart = $("#autostart");
 const autostartStatus = $("#autostart-status");
 const languageSelect = $("#language");
+const docViewer = $("#doc-viewer");
+const docFrame = $("#doc-viewer-frame");
+const docClose = $("#doc-viewer-close");
 
 const state = { link: null, tab: "devices" };
 const rendered = { trusted: "", pendingStructure: "" };
@@ -51,6 +54,7 @@ let toastTimer = null;
 let autostartTimer = null;
 let panelAnimationTimer = null;
 let pendingUnpair = null;
+let lastDocTrigger = null;
 let translations = {};
 let currentLanguage = DEFAULT_LANGUAGE;
 
@@ -369,6 +373,26 @@ function closeUnpairConfirm() {
     if (card) card.hidden = true;
 }
 
+function openDocViewer(path) {
+    if (!docViewer || !docFrame || !path) return;
+
+    lastDocTrigger = document.activeElement;
+    docFrame.src = path;
+    docViewer.hidden = false;
+    document.body.classList.add("is-doc-viewer-open");
+    docClose?.focus();
+}
+
+function closeDocViewer() {
+    if (!docViewer || docViewer.hidden) return;
+
+    docViewer.hidden = true;
+    docFrame.src = "about:blank";
+    document.body.classList.remove("is-doc-viewer-open");
+    if (lastDocTrigger && typeof lastDocTrigger.focus === "function") lastDocTrigger.focus();
+    lastDocTrigger = null;
+}
+
 async function handleUnpair(deviceId) {
     try {
         const removed = await invoke("unpair_device", { deviceId });
@@ -433,6 +457,9 @@ function bindEvents() {
     document.fonts?.ready.then(moveTabIndicator);
 
     document.addEventListener("click", (event) => {
+        const docButton = event.target.closest("[data-doc]");
+        if (docButton) return void openDocViewer(docButton.dataset.doc);
+
         const acceptButton = event.target.closest("[data-pair-accept]");
         if (acceptButton) return void handlePairDecision(acceptButton.dataset.pairAccept, true);
 
@@ -443,6 +470,7 @@ function bindEvents() {
         if (unpairButton) openUnpairConfirm(unpairButton.dataset.unpair);
     });
 
+    docClose?.addEventListener("click", closeDocViewer);
     $("#confirm-cancel").addEventListener("click", closeUnpairConfirm);
     $("#confirm-accept").addEventListener("click", () => {
         const deviceId = pendingUnpair;
@@ -453,7 +481,9 @@ function bindEvents() {
         if (event.target.id === "confirm-card") closeUnpairConfirm();
     });
     document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && !$("#confirm-card").hidden) closeUnpairConfirm();
+        if (event.key !== "Escape") return;
+        if (!docViewer.hidden) return closeDocViewer();
+        if (!$("#confirm-card").hidden) closeUnpairConfirm();
     });
 
     autostart.addEventListener("change", () => saveAutostart(autostart.checked));
@@ -479,6 +509,7 @@ function bindEvents() {
 }
 
 async function init() {
+    invoke("bridge_reset_error").catch(() => {});
     bindEvents();
     selectTab("devices", { animate: false });
     await loadLanguage(initialLanguage(), { persist: false });

@@ -104,7 +104,7 @@ pub(crate) async fn serve(state: AppState) {
             }
         }
         Err(err) => {
-            logging::error(format!(
+            logging::crash(format!(
                 "server bridge tidak dapat memakai port {}: {err}. Tutup aplikasi yang \
                  memakainya atau ubah DEFAULT_HTTP_PORT.",
                 state.port

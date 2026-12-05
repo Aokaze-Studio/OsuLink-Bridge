@@ -2,6 +2,9 @@ name: Release
 
 # Rilis desktop OsuLink Bridge.
 #
+# Hanya berjalan manual dari tab Actions (`workflow_dispatch`). Tidak ada build
+# otomatis dari commit/push, supaya perubahan bisa diperiksa lebih dulu.
+#
 # Satu job validasi versi, satu matrix build (Linux + Windows), satu job publish.
 # Hasil build selalu masuk ke release tetap `bridge-latest`, jadi tautan unduhan
 # tidak berubah antar commit.
@@ -18,14 +21,10 @@ name: Release
 #             Pasang Rust (rustup) + Node 20, lalu `npm ci`.
 #   Windows : pasang Rust MSVC toolchain + Node 20 + WebView2 (sudah ada di
 #             Windows 10/11), lalu `npm ci`.
-#   Android : pakai workflow terpisah (`android.yml` untuk CI, `android-release.yml`
-#             untuk rilis bertanda tangan). Secret yang dibutuhkan:
+#   Android : pakai workflow terpisah (`android.yml` untuk CI manual,
+#             `android-release.yml` untuk rilis bertanda tangan). Secret yang dibutuhkan:
 #             ANDROID_KEYSTORE_BASE64, SIGN_ALIAS, SIGN_KEY_PASS, SIGN_STORE_PASS.
 on:
-  push:
-    branches:
-      - main
-      - master
   workflow_dispatch:
 
 permissions:
@@ -171,17 +170,17 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Riwayat penuh diperlukan untuk membuat catatan commit.
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: .github/release-notes.md
-          sparse-checkout-cone-mode: false
+          fetch-depth: 0
 
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
 
-      - name: Generate release notes
+      - name: Generate base release notes
         shell: bash
         env:
           VERSION: ${{ needs.validate.outputs.version }}
@@ -191,7 +190,9 @@ jobs:
           set -euo pipefail
           node <<'NODE'
           const fs = require('fs');
-          const template = fs.readFileSync('.github/release-notes.md', 'utf8');
+          const templatePath = '.github/release-notes.md';
+          const fallback = `## OsuLink Bridge {{VERSION}}\n\nRilis manual dari commit {{SHA}} (tag {{TAG}}).`;
+          const template = fs.existsSync(templatePath) ? fs.readFileSync(templatePath, 'utf8') : fallback;
           const values = {
             VERSION: process.env.VERSION,
             TAG: process.env.TAG,
@@ -201,8 +202,42 @@ jobs:
             (text, [key, value]) => text.split(`{{${key}}}`).join(value || ''),
             template,
           );
-          fs.writeFileSync('release-notes.md', `${notes.trim()}\n`);
+          fs.writeFileSync('release-base.md', `${notes.trim()}\n`);
           NODE
+
+      - name: Generate commit notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ env.RELEASE_TAG }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          # Rilis tetap `bridge-latest` tidak berpindah tag, jadi pakai penanda
+          # HEAD dari catatan commit sebelumnya sebagai batas rentang.
+          PREV_HEAD="$(gh release view "$TAG" --json body --jq .body 2>/dev/null \
+            | sed -n 's/.*<!-- commit-notes-head: \([0-9a-f]\{7,40\}\) -->.*/\1/p' \
+            | tail -n 1 || true)"
+
+          PREV_ARGS=()
+          if [ -n "$PREV_HEAD" ]; then
+            echo "Commit rilis sebelumnya: $PREV_HEAD"
+            PREV_ARGS=(--previous-commit "$PREV_HEAD")
+          fi
+
+          node scripts/release-notes.mjs generate \
+            --repo "$REPO" \
+            "${PREV_ARGS[@]}" \
+            --output commit-notes.md \
+            --hashes commit-hashes.txt
+          node scripts/release-notes.mjs merge \
+            --base release-base.md \
+            --block commit-notes.md \
+            --output release-notes.md
+          node scripts/release-notes.mjs verify \
+            --body release-notes.md \
+            --hashes commit-hashes.txt
 
       - name: Publish
         shell: bash
@@ -232,3 +267,20 @@ jobs:
 
           gh release upload "$RELEASE_TAG" dist/* --clobber
           gh release view "$RELEASE_TAG" --json url --jq '.url'
+
+      - name: Verify commit notes by github-actions[bot]
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ env.RELEASE_TAG }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --json body --jq .body > published-notes.md
+          node scripts/release-notes.mjs verify \
+            --body published-notes.md \
+            --hashes commit-hashes.txt
+          {
+            echo "### Catatan commit"
+            echo ""
+            echo "Terverifikasi oleh \`github-actions[bot]\`: $(wc -l < commit-hashes.txt | tr -d ' ') commit."
+          } >> "$GITHUB_STEP_SUMMARY"

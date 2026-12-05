@@ -32,6 +32,12 @@ use crate::env::{
     LINK_VERSION, MAX_CLOCK_SKEW_SECS, MAX_PACKET_BYTES, PAIRING_TIMEOUT_SECS,
 };
 
+pub(crate) const NOTIFICATION_ACTION_TYPE: &str = "connection-request";
+pub(crate) const NOTIFICATION_OPEN_ACTION: &str = "open-bridge";
+pub(crate) const NOTIFICATION_OPEN_LABEL: &str = "Buka Bridge";
+const NOTIFICATION_ICON_BYTES: &[u8] = include_bytes!("../../icons/128x128.png");
+const NOTIFICATION_ICON_FILE: &str = "notification-icon.png";
+
 #[derive(Clone)]
 pub struct BridgeConfig {
     pub host: String,
@@ -157,12 +163,16 @@ impl LinkState {
         use tauri_plugin_notification::NotificationExt;
         let language = self.language.lock().unwrap().clone();
         let (title, body) = notification_text(&language, device_name);
-        let _ = app
+        let mut notification = app
             .notification()
             .builder()
             .title(title)
             .body(body)
-            .show();
+            .action_type_id(NOTIFICATION_ACTION_TYPE);
+        if let Some(icon) = notification_icon(&app) {
+            notification = notification.icon(icon);
+        }
+        let _ = notification.show();
     }
 
     async fn send_pair_accepted<W>(&self, writer: &mut W, link_token: &str) -> Result<(), String>
@@ -730,6 +740,18 @@ fn now_secs() -> u64 {
         .unwrap_or(0)
 }
 
+fn notification_icon(app: &tauri::AppHandle) -> Option<String> {
+    use tauri::Manager;
+
+    let dir = app.path().app_cache_dir().ok()?;
+    std::fs::create_dir_all(&dir).ok()?;
+    let path = dir.join(NOTIFICATION_ICON_FILE);
+    if !path.exists() {
+        std::fs::write(&path, NOTIFICATION_ICON_BYTES).ok()?;
+    }
+    Some(path.to_string_lossy().into_owned())
+}
+
 fn notification_text(language: &str, device_name: &str) -> (String, String) {
     let empty = device_name.trim().is_empty();
     match language {
@@ -737,21 +759,30 @@ fn notification_text(language: &str, device_name: &str) -> (String, String) {
             let who = if empty { "A new device" } else { device_name };
             (
                 "Connection request".to_string(),
-                format!("{who} wants to connect to OsuLink Bridge. Click to open Bridge."),
+                format!(
+                    "{who} wants to connect to OsuLink Bridge. Use the {} button.",
+                    NOTIFICATION_OPEN_LABEL
+                ),
             )
         }
         "ja" => {
             let who = if empty { "新しいデバイス" } else { device_name };
             (
                 "接続リクエスト".to_string(),
-                format!("{who} が OsuLink Bridge への接続をリクエストしています。クリックして Bridge を開きます。"),
+                format!(
+                    "{who} が OsuLink Bridge への接続をリクエストしています。「{}」ボタンを使用してください。",
+                    NOTIFICATION_OPEN_LABEL
+                ),
             )
         }
         _ => {
             let who = if empty { "Perangkat baru" } else { device_name };
             (
                 "Permintaan koneksi".to_string(),
-                format!("{who} ingin terhubung ke OsuLink Bridge. Klik untuk membuka Bridge."),
+                format!(
+                    "{who} ingin terhubung ke OsuLink Bridge. Gunakan tombol {}.",
+                    NOTIFICATION_OPEN_LABEL
+                ),
             )
         }
     }

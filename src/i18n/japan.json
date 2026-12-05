@@ -67,5 +67,17 @@
     "autostartOn": "起動時に有効です。",
     "autostartOff": "自動では実行されません。",
     "autostartError": "設定の保存に失敗しました。"
+  },
+  "docs": {
+    "eyebrow": "ドキュメント",
+    "license": "ライセンス",
+    "licenseDescription": "ブリッジが使用するパッケージのライセンス一覧。",
+    "contributor": "コントリビューター",
+    "contributorDescription": "ブリッジの開発に参加している人たち。",
+    "source": "データソース",
+    "sourceDescription": "ブリッジが使用するサービスとデータソース。",
+    "open": "開く",
+    "viewerAria": "ドキュメントのプレビュー",
+    "close": "プレビューを閉じる"
   }
 }

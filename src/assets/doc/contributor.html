@@ -1,0 +1,71 @@
+<!--
+  GNU Affero General Public License v3.0
+  Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
+-->
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    </head>
+    <body style="background:#fff;color:#000;font-size:84%;margin:0;padding:8px;max-width:1020px;">
+        <div id="contributors-list"></div>
+        <script>
+            (function () {
+                var list = document.getElementById("contributors-list");
+
+                fetch("contributor.json")
+                    .then(function (response) {
+                        if (!response.ok) throw new Error("HTTP " + response.status);
+                        return response.json();
+                    })
+                    .then(function (people) {
+                        if (!Array.isArray(people) || people.length === 0) {
+                            list.textContent = "Failed to load contributors.";
+                            return;
+                        }
+                        people.forEach(function (person) {
+                            var username = String(person.username || "");
+                            var row = document.createElement("p");
+                            row.style.cssText = "display:flex;align-items:center;gap:8px;margin:6px 0 0;";
+
+                            var avatar = document.createElement("img");
+                            avatar.src = "https://github.com/" + username + ".png";
+                            avatar.alt = username;
+                            avatar.style.cssText = "width:32px;height:32px;border-radius:50%;object-fit:cover;";
+                            avatar.onerror = function () {
+                                avatar.style.visibility = "hidden";
+                            };
+                            row.appendChild(avatar);
+
+                            var link = document.createElement("a");
+                            link.href = String(person.github || "");
+                            link.target = "_blank";
+                            link.rel = "noopener noreferrer";
+                            link.textContent = username;
+                            row.appendChild(link);
+
+                            var name = String(person.name || "");
+                            if (name) {
+                                var fullName = document.createElement("span");
+                                fullName.textContent = " - " + name;
+                                row.appendChild(fullName);
+                            }
+                            var label = String(person.label || "");
+                            if (label) {
+                                var tag = document.createElement("span");
+                                tag.style.cssText = "font-size:85%;";
+                                tag.textContent = " (" + label + ")";
+                                row.appendChild(tag);
+                            }
+                            list.appendChild(row);
+                        });
+                    })
+                    .catch(function (error) {
+                        console.error("Invalid contributors data", error);
+                        list.textContent = "Failed to load contributors.";
+                    });
+            })();
+        </script>
+    </body>
+</html>

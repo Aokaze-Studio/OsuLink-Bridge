@@ -100,6 +100,73 @@
   animation: modal-out 120ms ease both;
 }
 
+.settings-section-title {
+  margin: 24px 2px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+
+.doc-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.doc-viewer-bar {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.doc-viewer-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid #4a4a4a;
+  background: #2b2b2b;
+  color: #f5f5f5;
+  cursor: pointer;
+  transition: none;
+}
+
+.doc-viewer-close:hover {
+  background: #353535;
+  border-color: #5a5a5a;
+}
+
+.doc-viewer-close:active {
+  background: #242424;
+}
+
+.doc-viewer-close:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.doc-viewer-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+}
+
+body.is-doc-viewer-open {
+  overflow: hidden;
+}
+
 .settings-dialog[open]::backdrop {
   animation: overlay-in 160ms ease both;
 }

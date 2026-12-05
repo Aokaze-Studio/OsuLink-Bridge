@@ -1,0 +1,93 @@
+[
+  {
+    "category": "OSU! OFFICIAL",
+    "name": "osu! API v2",
+    "url": "https://osu.ppy.sh/docs/index.html",
+    "label": "API",
+    "description": "Official API documentation used for player profiles, beatmaps, scores, rankings, news, and search."
+  },
+  {
+    "category": "OSU! OFFICIAL",
+    "name": "osu! Website",
+    "url": "https://osu.ppy.sh/",
+    "label": "WEB",
+    "description": "The main osu! website for player profiles, beatmaps, news, and community links."
+  },
+  {
+    "category": "OSU! OFFICIAL",
+    "name": "osu! News",
+    "url": "https://osu.ppy.sh/home/news",
+    "label": "NEWS",
+    "description": "Official news and announcements, including the events featured on the dashboard."
+  },
+  {
+    "category": "OSU! OFFICIAL",
+    "name": "osu! Beatmaps",
+    "url": "https://osu.ppy.sh/beatmapsets",
+    "label": "BEATMAPS",
+    "description": "The official beatmap catalogue for mapset details, difficulties, and statistics."
+  },
+  {
+    "category": "OSU! OFFICIAL",
+    "name": "osu! Rankings",
+    "url": "https://osu.ppy.sh/rankings/osu/performance",
+    "label": "RANKINGS",
+    "description": "Player performance rankings for each game mode."
+  },
+  {
+    "category": "OSU! OFFICIAL",
+    "name": "osu! Players",
+    "url": "https://osu.ppy.sh/users",
+    "label": "PLAYERS",
+    "description": "The osu! player directory and the entry point to public player profiles."
+  },
+  {
+    "category": "OSU! OFFICIAL",
+    "name": "osu! Skinning Forum",
+    "url": "https://osu.ppy.sh/community/forums/15",
+    "label": "SKINNING",
+    "description": "The official osu! skinning forum where creators publish and discuss their skins."
+  },
+  {
+    "category": "STATUS & INFRASTRUCTURE",
+    "name": "osu! Status",
+    "url": "https://status.ppy.sh/",
+    "label": "STATUS",
+    "description": "Live status for osu! services, including Bancho, osu!web, spectator, and mirrors."
+  },
+  {
+    "category": "STATUS & INFRASTRUCTURE",
+    "name": "Datadog Status Widgets",
+    "url": "https://www.datadoghq.com/",
+    "label": "MONITORING",
+    "description": "The monitoring provider behind the live widgets on the official osu! status page."
+  },
+  {
+    "category": "SKIN CATALOG",
+    "name": "osuskins.org",
+    "url": "https://osuskins.org/",
+    "label": "SKINS",
+    "description": "An independent osu! skin index with previews, metadata, and .osk download links."
+  },
+  {
+    "category": "DOWNLOAD MIRRORS",
+    "name": "osu.direct",
+    "url": "https://osu.direct/",
+    "label": "MIRROR",
+    "description": "A beatmap download mirror used to send maps to OsuLink Bridge."
+  },
+  {
+    "category": "DOWNLOAD MIRRORS",
+    "name": "catboy.best",
+    "url": "https://catboy.best/",
+    "label": "MIRROR",
+    "description": "An alternative beatmap mirror used for faster desktop downloads."
+  },
+  {
+    "category": "DOWNLOAD MIRRORS",
+    "name": "Nerinyan",
+    "url": "https://nerinyan.moe/",
+    "label": "MIRROR",
+    "description": "A beatmap mirror and API used as a fallback download source."
+  }
+]

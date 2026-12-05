@@ -6,14 +6,17 @@
 <html lang="id">
     <head>
         <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width" />
+        <title>Log Bridge</title>
         <link rel="stylesheet" href="css/error.css" />
     </head>
     <body>
         <div id="log" role="log" aria-live="polite"></div>
         <footer>
-            <button type="button" id="restart">Mulai ulang Bridge</button>
+            <button type="button" id="skip" hidden>Lewati</button>
             <button type="button" id="copy">Salin log</button>
         </footer>
+        <div class="blackout" id="blackout" hidden></div>
         <script src="js/error.js"></script>
     </body>
 </html>

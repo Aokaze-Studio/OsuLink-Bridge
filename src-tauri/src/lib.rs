@@ -316,10 +316,21 @@ pub fn run() {
         .setup(|app| {
             use tauri::Manager;
 
-            let data_dir = app.path().app_data_dir()?;
+            logging::attach(app.handle());
+
+            let data_dir = match app.path().app_data_dir() {
+                Ok(path) => path,
+                Err(error) => {
+                    logging::crash(format!("gagal mengakses folder data: {error}"));
+                    return Ok(());
+                }
+            };
 
             let download_dir = std::env::temp_dir().join(DOWNLOAD_DIR_NAME);
-            std::fs::create_dir_all(&download_dir)?;
+            if let Err(error) = std::fs::create_dir_all(&download_dir) {
+                logging::crash(format!("gagal mengakses folder sementara: {error}"));
+                return Ok(());
+            }
             clean_download_dir(&download_dir);
             logging::init(app.handle(), &download_dir);
 
@@ -340,10 +351,27 @@ pub fn run() {
             };
 
             {
-                use tauri_plugin_notification::NotificationExt;
+                use tauri_plugin_notification::{Action, ActionType, NotificationExt};
+
+                let _ = app.notification().register_action_types(vec![
+                    ActionType::builder(link::NOTIFICATION_ACTION_TYPE)
+                        .actions(vec![
+                            Action::builder(
+                                link::NOTIFICATION_OPEN_ACTION,
+                                link::NOTIFICATION_OPEN_LABEL,
+                            )
+                            .build(),
+                        ])
+                        .build(),
+                ]);
+
                 let handle = app.handle().clone();
-                let _ = app.notification().on_action(move |_action| {
-                    show_main_window(&handle);
+                let _ = app.notification().on_action(move |action| {
+                    if action.action_id() == link::NOTIFICATION_OPEN_ACTION
+                        || action.action_id() == "tap"
+                    {
+                        show_main_window(&handle);
+                    }
                 });
             }
 
@@ -364,7 +392,7 @@ pub fn run() {
             let name = computer_name();
             let token = load_token(&data_dir);
 
-            let link = link::LinkState::new(
+            let link = match link::LinkState::new(
                 &data_dir,
                 link::BridgeConfig {
                     host: host.clone(),
@@ -373,8 +401,13 @@ pub fn run() {
                     name: name.clone(),
                     version: VERSION.to_string(),
                 },
-            )
-            .map_err(std::io::Error::other)?;
+            ) {
+                Ok(link) => link,
+                Err(error) => {
+                    logging::crash(format!("gagal menyiapkan layanan bridge: {error}"));
+                    return Ok(());
+                }
+            };
             link.set_app_handle(app.handle().clone());
 
             let state = AppState {
@@ -413,6 +446,7 @@ pub fn run() {
             bridge_log,
             bridge_log_text,
             bridge_crash,
+            bridge_reset_error,
             restart_bridge
         ])
         .run(tauri::generate_context!())
@@ -441,7 +475,12 @@ fn bridge_log_text() -> String {
 
 #[tauri::command]
 fn bridge_crash(message: String) {
-    logging::crash(message);
+    logging::crash_recoverable(message);
+}
+
+#[tauri::command]
+fn bridge_reset_error() {
+    logging::reset_crash();
 }
 
 #[tauri::command]

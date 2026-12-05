@@ -122,13 +122,6 @@
   outline-offset: 2px;
 }
 
-.gear-icon {
-  width: 19px;
-  height: 19px;
-  background: currentColor;
-  -webkit-mask: url("../assets/settings.svg") center / contain no-repeat;
-  mask: url("../assets/settings.svg") center / contain no-repeat;
-}
 
 .close-icon {
   width: 16px;

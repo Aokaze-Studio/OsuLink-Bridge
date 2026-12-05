@@ -67,5 +67,17 @@
     "autostartOn": "Auto start aktif.",
     "autostartOff": "Auto start nonaktif.",
     "autostartError": "Gagal menyimpan pengaturan."
+  },
+  "docs": {
+    "eyebrow": "DOKUMEN",
+    "license": "Lisensi",
+    "licenseDescription": "Daftar lisensi paket yang dipakai Bridge.",
+    "contributor": "Kontributor",
+    "contributorDescription": "Orang-orang yang ikut mengembangkan Bridge.",
+    "source": "Sumber data",
+    "sourceDescription": "Layanan dan sumber data yang dipakai Bridge.",
+    "open": "Buka",
+    "viewerAria": "Pratinjau dokumen",
+    "close": "Tutup pratinjau"
   }
 }

@@ -46,6 +46,7 @@ struct Inner {
     path: Option<PathBuf>,
     app: Option<AppHandle>,
     crashed: bool,
+    buffer: Vec<String>,
 }
 
 static INNER: OnceLock<Mutex<Inner>> = OnceLock::new();
@@ -64,6 +65,11 @@ pub(crate) fn init(app: &AppHandle, dir: &Path) {
         state.crashed = false;
     }
     info(format!("{APP_NAME} {VERSION} dijalankan"));
+}
+
+pub(crate) fn attach(app: &AppHandle) {
+    let mut state = inner().lock().unwrap();
+    state.app = Some(app.clone());
 }
 
 pub(crate) fn install_panic_hook() {
@@ -101,7 +107,14 @@ pub(crate) fn log_level(level: &str, message: impl Into<String>) {
 }
 
 pub(crate) fn crash(message: impl Into<String>) {
-    let message = message.into();
+    crash_with(message.into(), false);
+}
+
+pub(crate) fn crash_recoverable(message: impl Into<String>) {
+    crash_with(message.into(), true);
+}
+
+fn crash_with(message: String, allow_skip: bool) {
     error(message);
     let app = {
         let mut state = inner().lock().unwrap();
@@ -115,29 +128,47 @@ pub(crate) fn crash(message: impl Into<String>) {
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.show();
             let _ = window.set_focus();
-            let _ = window.eval(&format!("window.location.replace('{ERROR_PAGE}')"));
+            let page = if allow_skip {
+                "error.html?skip=1"
+            } else {
+                ERROR_PAGE
+            };
+            let _ = window.eval(&format!("window.location.replace('{page}')"));
         }
     }
 }
 
+pub(crate) fn reset_crash() {
+    inner().lock().unwrap().crashed = false;
+}
+
 pub(crate) fn read_file() -> String {
-    let path = inner().lock().unwrap().path.clone();
+    let (path, fallback) = {
+        let state = inner().lock().unwrap();
+        (state.path.clone(), state.buffer.join("\n"))
+    };
     let Some(path) = path else {
-        return String::new();
+        return fallback;
     };
     let mut text = String::new();
     if let Ok(mut file) = File::open(path) {
         let _ = file.read_to_string(&mut text);
     }
-    text
+    if text.is_empty() { fallback } else { text }
 }
 
 fn write(level: Level, message: String) {
     let time = Local::now().format("%H:%M:%S").to_string();
-    let state = inner().lock().unwrap();
+    let line = format!("[{time}] [{}] {message}", level.tag());
+    let mut state = inner().lock().unwrap();
     if let Some(path) = &state.path {
         if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
-            let _ = writeln!(file, "[{time}] [{}] {message}", level.tag());
+            let _ = writeln!(file, "{line}");
+            return;
         }
+    }
+    state.buffer.push(line);
+    if state.buffer.len() > 200 {
+        state.buffer.remove(0);
     }
 }

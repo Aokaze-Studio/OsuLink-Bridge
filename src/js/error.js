@@ -1,8 +1,12 @@
 const { invoke } = window.__TAURI__.core;
 
 const logView = document.getElementById("log");
-const restartButton = document.getElementById("restart");
+const skipButton = document.getElementById("skip");
 const copyButton = document.getElementById("copy");
+const blackout = document.getElementById("blackout");
+
+const canSkip = new URLSearchParams(window.location.search).get("skip") === "1";
+if (canSkip) skipButton.hidden = false;
 
 let copyTimer = null;
 
@@ -35,11 +39,11 @@ async function readLog() {
     }
 }
 
-restartButton.addEventListener("click", () => {
-    restartButton.disabled = true;
-    invoke("restart_bridge").catch(() => {
-        restartButton.disabled = false;
-    });
+skipButton.addEventListener("click", () => {
+    skipButton.disabled = true;
+    copyButton.disabled = true;
+    blackout.hidden = false;
+    window.setTimeout(() => window.location.replace("index.html"), 300);
 });
 
 copyButton.addEventListener("click", async () => {

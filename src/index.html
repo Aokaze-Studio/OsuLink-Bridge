@@ -83,6 +83,28 @@
                             ></label>
                         </div>
                         <p class="setting-status" id="autostart-status" aria-live="polite"></p>
+                        <h3 class="settings-section-title" data-i18n="docs.eyebrow">DOKUMEN</h3>
+                        <div class="setting-row">
+                            <div class="setting-copy">
+                                <h3 data-i18n="docs.license">Lisensi</h3>
+                                <p data-i18n="docs.licenseDescription">Daftar lisensi paket yang dipakai Bridge.</p>
+                            </div>
+                            <button class="button" type="button" data-doc="assets/doc/license.html" data-i18n="docs.open">Buka</button>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-copy">
+                                <h3 data-i18n="docs.contributor">Kontributor</h3>
+                                <p data-i18n="docs.contributorDescription">Orang-orang yang ikut mengembangkan Bridge.</p>
+                            </div>
+                            <button class="button" type="button" data-doc="assets/doc/contributor.html" data-i18n="docs.open">Buka</button>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-copy">
+                                <h3 data-i18n="docs.source">Sumber data</h3>
+                                <p data-i18n="docs.sourceDescription">Layanan dan sumber data yang dipakai Bridge.</p>
+                            </div>
+                            <button class="button" type="button" data-doc="assets/doc/source.html" data-i18n="docs.open">Buka</button>
+                        </div>
                     </article>
                 </section>
             </main>
@@ -110,6 +132,34 @@
             </div>
         </div>
         <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+        <div
+            class="doc-viewer"
+            id="doc-viewer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Pratinjau dokumen"
+            data-i18n-aria-label="docs.viewerAria"
+            hidden
+        >
+            <div class="doc-viewer-bar">
+                <button
+                    class="doc-viewer-close"
+                    type="button"
+                    id="doc-viewer-close"
+                    aria-label="Tutup pratinjau"
+                    data-i18n-aria-label="docs.close"
+                >
+                    <span class="close-icon" aria-hidden="true"></span>
+                </button>
+            </div>
+            <iframe
+                class="doc-viewer-frame"
+                id="doc-viewer-frame"
+                src="about:blank"
+                title="Pratinjau dokumen"
+                data-i18n-title="docs.viewerAria"
+            ></iframe>
+        </div>
         <div class="loading-screen" id="loading-screen" role="status" aria-live="polite">
             <span class="spinner spinner-large" aria-hidden="true"></span>
             <span class="loading-label" data-i18n="app.loading">Menyiapkan bridge…</span>

@@ -67,5 +67,17 @@
     "autostartOn": "Auto start active.",
     "autostartOff": "Auto start inactive.",
     "autostartError": "Failed to save settings."
+  },
+  "docs": {
+    "eyebrow": "DOCUMENTS",
+    "license": "License",
+    "licenseDescription": "Licenses of the packages used by the Bridge.",
+    "contributor": "Contributors",
+    "contributorDescription": "People who help build the Bridge.",
+    "source": "Data sources",
+    "sourceDescription": "Services and data sources used by the Bridge.",
+    "open": "Open",
+    "viewerAria": "Document preview",
+    "close": "Close preview"
   }
 }

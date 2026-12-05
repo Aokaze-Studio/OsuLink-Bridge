@@ -1,0 +1,146 @@
+[
+  {
+    "name": "tauri 2.12.7",
+    "owner": "Tauri Programme within The Commons Conservancy",
+    "years": "2017–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/tauri-apps/tauri"
+  },
+  {
+    "name": "tauri-build 2.7.6",
+    "owner": "Tauri Programme within The Commons Conservancy",
+    "years": "2017–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/tauri-apps/tauri"
+  },
+  {
+    "name": "tauri-plugin-autostart 2.7.0",
+    "owner": "Tauri Programme within The Commons Conservancy",
+    "years": "2017–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/tauri-apps/plugins-workspace"
+  },
+  {
+    "name": "tauri-plugin-notification 2.8.1",
+    "owner": "Tauri Programme within The Commons Conservancy",
+    "years": "2017–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/tauri-apps/plugins-workspace"
+  },
+  {
+    "name": "tauri-plugin-single-instance 2.5.5",
+    "owner": "Tauri Programme within The Commons Conservancy",
+    "years": "2017–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/tauri-apps/plugins-workspace"
+  },
+  {
+    "name": "axum 0.8.9",
+    "owner": "Axum Contributors",
+    "years": "2019–2026",
+    "license": "MIT License",
+    "file": "license/mit.txt",
+    "url": "https://github.com/tokio-rs/axum"
+  },
+  {
+    "name": "tokio 1.54.1",
+    "owner": "Tokio Contributors",
+    "years": "2016–2026",
+    "license": "MIT License",
+    "file": "license/mit.txt",
+    "url": "https://github.com/tokio-rs/tokio"
+  },
+  {
+    "name": "serde 1.0.229",
+    "owner": "Erick Tryzelaar, David Tolnay and contributors",
+    "years": "2012–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/serde-rs/serde"
+  },
+  {
+    "name": "serde_json 1.0.154",
+    "owner": "Serde Developers",
+    "years": "2014–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/serde-rs/json"
+  },
+  {
+    "name": "chrono 0.4.45",
+    "owner": "Kang Seonghoon and Chrono contributors",
+    "years": "2014–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/chronotope/chrono"
+  },
+  {
+    "name": "sha2 0.10.9",
+    "owner": "RustCrypto Developers",
+    "years": "2015–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/RustCrypto/hashes"
+  },
+  {
+    "name": "ureq 3.4.2",
+    "owner": "Martin Algesten, Jacob Hoffman-Andrews and contributors",
+    "years": "2018–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/algesten/ureq"
+  },
+  {
+    "name": "local-ip-address 0.6.13",
+    "owner": "Leo Borai",
+    "years": "2021–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/LeoBorai/local-ip-address"
+  },
+  {
+    "name": "rcgen 0.13.2",
+    "owner": "est31 and rcgen contributors",
+    "years": "2019–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/rustls/rcgen"
+  },
+  {
+    "name": "rustls 0.23.46",
+    "owner": "Joseph Birr-Pixton and rustls contributors",
+    "years": "2016–2026",
+    "license": "Apache License 2.0 OR ISC OR MIT",
+    "file": "license/apache-2.0-isc-or-mit.txt",
+    "url": "https://github.com/rustls/rustls"
+  },
+  {
+    "name": "tokio-rustls 0.26.6",
+    "owner": "Rustls Contributors",
+    "years": "2017–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/rustls/tokio-rustls"
+  },
+  {
+    "name": "@tauri-apps/cli 2.12.6",
+    "owner": "Tauri Programme within The Commons Conservancy",
+    "years": "2017–2026",
+    "license": "Apache License 2.0 OR MIT",
+    "file": "license/apache-2.0-or-mit.txt",
+    "url": "https://github.com/tauri-apps/tauri"
+  },
+  {
+    "name": "OsuLink Bridge 0.0.1",
+    "owner": "Zhyllan Fyllah (Jirankun)",
+    "years": "2026",
+    "license": "GNU Affero General Public License v3.0",
+    "file": "license/osulink.txt",
+    "url": "https://github.com/Aokaze-Studio/OsuLink-Bridge/blob/main/LICENSE.md"
+  }
+]
