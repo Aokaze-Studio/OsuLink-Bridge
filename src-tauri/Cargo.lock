@@ -2508,7 +2508,7 @@ dependencies = [
 
 [[package]]
 name = "net-aokaze-osulink"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "axum",
  "chrono",
