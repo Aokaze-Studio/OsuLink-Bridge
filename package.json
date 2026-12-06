@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "tauri": "tauri",
+    "version:sync": "node scripts/sync-version.mjs",
     "build:linux": "bash scripts/build-appimage.sh",
     "build:appimage": "bash scripts/build-appimage.sh",
     "build:windows": "tauri build --bundles nsis",

@@ -23,6 +23,10 @@ silahkan [download di sini](https://github.com/Aokaze-Studio/OsuLink-Bridge/rele
 sekian ya, jika kamu ingin berkontribusi juga boleh, atau jika kamu ingin fork kodenya juga boleh, saya menggunakan lisensi [AGPLv3](LICENSE.md), tetapi jangan lupa dengan lisensi lainnya,
 kamu dapat melihat apa saja [lisensi asset dan kode dalam proyek ini](THIRD_PARTY_LICENSES.md).
 
+## Mengubah versi desktop
+
+Ubah versi hanya di `package.json`, lalu jalankan `npm run version:sync`. Perintah ini menyelaraskan Cargo, Tauri, lockfile, dan metadata lisensi. Workflow GitHub menjalankannya otomatis sebelum build.
+
 ## INGAT!, OsuLink tidak pernah melakukan afiliasi maupun kerjasama dengan pihak ppy, kami hanya menyediakan layanan pendamping dan mengambil data melalui API resmi yang tersedia.
 
 jika ingin melaporkan hak cipta yang mungkin saja saya tidak mengetahuinya, kamu bisa melaporkannya kepada saya melalui email:

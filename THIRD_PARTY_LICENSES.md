@@ -31,7 +31,7 @@ Di bawah ini daftar lisensi paket yang saya pakai di OsuLink Bridge. Teks lisens
 
 ## Proyek
 
-- **OsuLink Bridge 0.0.1** — GNU Affero General Public License v3.0; Zhyllan Fyllah (Jirankun); 2026. [Teks lisensi](LICENSE.md)
+- **OsuLink Bridge 0.0.2** — GNU Affero General Public License v3.0; Zhyllan Fyllah (Jirankun); 2026. [Teks lisensi](LICENSE.md)
 
 ## Catatan kecil
 

@@ -55,38 +55,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node <<'NODE'
-          const fs = require('fs');
-          const read = (path) => fs.readFileSync(path, 'utf8');
-          const semver = /^\d+\.\d+\.\d+$/;
-
-          const pkg = JSON.parse(read('package.json'));
-          const lock = JSON.parse(read('package-lock.json'));
-          const conf = JSON.parse(read('src-tauri/tauri.conf.json'));
-          const cargo = read('src-tauri/Cargo.toml').match(/^version\s*=\s*"([^"]+)"/m);
-
-          const sources = {
-            'package.json': pkg.version,
-            'package-lock.json': lock.version,
-            'package-lock.json (packages[""])': lock.packages && lock.packages[''] ? lock.packages[''].version : undefined,
-            'src-tauri/tauri.conf.json': conf.version,
-            'src-tauri/Cargo.toml': cargo && cargo[1],
-          };
-
-          const unique = new Set(Object.values(sources));
-          if (unique.size !== 1) {
-            const detail = Object.entries(sources).map(([file, value]) => `  ${file}: ${value ?? '(tidak ada)'}`).join('\n');
-            throw new Error(`Versi harus sama di semua sumber:\n${detail}`);
-          }
-
-          const version = [...unique][0];
-          if (!semver.test(version || '')) {
-            throw new Error(`Versi harus format A.B.C (dapat ${version}).`);
-          }
-
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
-          console.log(`Versi: ${version}`);
-          NODE
+          node scripts/sync-version.mjs
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Versi: $VERSION"
 
   build:
     name: Build ${{ matrix.key }}
@@ -135,6 +107,9 @@ jobs:
         with:
           node-version: 20
           cache: npm
+
+      - name: Sync version metadata
+        run: npm run version:sync
 
       - uses: dtolnay/rust-toolchain@stable
 
