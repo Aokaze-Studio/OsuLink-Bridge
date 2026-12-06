@@ -1,31 +1,14 @@
-:root {
-    color-scheme: dark;
-    --bg: #140d12;
-    --panel: #211720;
-    --panel-soft: #271b25;
-    --line: #3a2733;
-    --text: #f8eef4;
-    --muted: #b9a0ae;
-    --pink: #ff66aa;
-    --pink-strong: #ff4f9d;
-    --red: #ff8a8a;
-    --amber: #ffc46b;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-[hidden] {
-    display: none !important;
-}
+/*
+ * GNU Affero General Public License v3.0
+ * Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
+ */
 
 html,
 body {
     margin: 0;
     height: 100%;
-    background: var(--bg);
-    color: var(--text);
+    background: #ffffff;
+    color: #000000;
 }
 
 body {
@@ -34,74 +17,36 @@ body {
     font-family: "Consolas", "Menlo", "DejaVu Sans Mono", monospace;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 #log {
     flex: 1;
     overflow: auto;
-    padding: 18px 20px;
-    background: rgba(0, 0, 0, 0.16);
+    padding: 16px 20px;
     font-size: 12px;
     line-height: 1.6;
     white-space: pre-wrap;
     word-break: break-word;
 }
 
+.line {
+    color: #000000;
+}
+
 .line.is-error {
-    color: var(--red);
+    color: #c00000;
 }
 
 .line.is-warn {
-    color: var(--amber);
+    color: #a07800;
 }
 
 footer {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 12px 16px;
-    border-top: 1px solid var(--line);
-    background: var(--panel);
-}
-
-footer button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 38px;
-    padding: 0 20px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--panel-soft);
-    color: var(--text);
-    font-family: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-    font-size: 12px;
-    font-weight: 650;
-    cursor: pointer;
-}
-
-footer button:hover {
-    border-color: rgba(255, 102, 170, 0.4);
-    background: #30212d;
-}
-
-footer button:focus-visible {
-    outline: 2px solid var(--pink);
-    outline-offset: 2px;
-}
-
-#skip {
-    border-color: transparent;
-    background: linear-gradient(180deg, #ff77b5, var(--pink-strong));
-    color: #2b0b19;
-}
-
-#skip:hover {
-    background: linear-gradient(180deg, #ff8ac1, #ff5aa5);
-}
-
-.blackout {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 10px 16px;
     background: #000000;
 }

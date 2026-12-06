@@ -1,26 +1,43 @@
-@media (max-width: 800px) {
-  .page {
-    padding: 20px;
-  }
+/*
+ * GNU Affero General Public License v3.0
+ * Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
+ */
 
-}
+@media (max-width: 560px) {
+    .section-head {
+        padding: 14px 12px 8px;
+    }
 
-@media (max-height: 700px) and (min-width: 801px) {
-  .page {
-    padding-top: 18px;
-  }
+    .device-row,
+    .setting-row {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
 
-  .topbar {
-    margin-bottom: 16px;
-  }
+    .empty {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .statusbar {
+        gap: 4px;
+    }
+
+    .doc-link {
+        font-size: 11.5px;
+    }
+
+    .doc-window {
+        height: min(400px, 100%);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

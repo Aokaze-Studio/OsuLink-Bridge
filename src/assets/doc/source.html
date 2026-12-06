@@ -2,13 +2,54 @@
   GNU Affero General Public License v3.0
   Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
 -->
+
 <!doctype html>
 <html lang="en">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+        <style>
+            body {
+                background-color: #ffffff;
+                color: #000000;
+                font-size: 84%;
+                max-width: 1020px;
+                margin: 0;
+                padding: 8px;
+            }
+            .group-title {
+                margin: 16px 0 0;
+                font-weight: bold;
+            }
+            .entry {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-top: 8px;
+                padding: 6px 10px;
+                border-radius: 5px;
+                background-color: #c3d9ff;
+            }
+            .entry .title {
+                min-width: 0;
+                font-size: 110%;
+                font-weight: bold;
+                overflow: hidden;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+            }
+            .open {
+                margin-left: auto;
+                color: blue;
+                text-decoration: underline;
+                white-space: nowrap;
+            }
+            a {
+                color: blue;
+            }
+        </style>
     </head>
-    <body style="background:#fff;color:#000;font-size:84%;margin:0;padding:8px;max-width:1020px;">
+    <body>
         <div id="sources-list"></div>
         <script>
             (function () {
@@ -30,22 +71,25 @@
                             if (category !== group) {
                                 group = category;
                                 var heading = document.createElement("div");
-                                heading.style.cssText = "margin-top:14px;font-weight:bold;";
+                                heading.className = "group-title";
                                 heading.textContent = category;
                                 list.appendChild(heading);
                             }
-                            var item = document.createElement("p");
-                            item.style.cssText = "display:flex;justify-content:space-between;gap:8px;margin:6px 0 0;";
+
+                            var item = document.createElement("div");
+                            item.className = "entry";
 
                             var name = document.createElement("span");
+                            name.className = "title";
                             name.textContent = String(source.name || "");
 
-                            var link = document.createElement("a");
-                            link.href = String(source.url || "");
-                            link.rel = "noopener noreferrer";
-                            link.textContent = "open >";
+                            var open = document.createElement("a");
+                            open.className = "open";
+                            open.href = String(source.url || "");
+                            open.rel = "noopener noreferrer";
+                            open.textContent = "open >";
 
-                            item.append(name, link);
+                            item.append(name, open);
                             list.appendChild(item);
                         });
                     })

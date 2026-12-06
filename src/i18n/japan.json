@@ -79,5 +79,10 @@
     "open": "開く",
     "viewerAria": "ドキュメントのプレビュー",
     "close": "プレビューを閉じる"
+  },
+  "community": {
+    "title": "コミュニティ",
+    "discord": "Discord",
+    "telegram": "Telegram"
   }
 }

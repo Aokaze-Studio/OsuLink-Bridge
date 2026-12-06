@@ -79,5 +79,10 @@
     "open": "Open",
     "viewerAria": "Document preview",
     "close": "Close preview"
+  },
+  "community": {
+    "title": "COMMUNITY",
+    "discord": "Discord",
+    "telegram": "Telegram"
   }
 }

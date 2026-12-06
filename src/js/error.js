@@ -1,9 +1,13 @@
+/*
+ * GNU Affero General Public License v3.0
+ * Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
+ */
+
 const { invoke } = window.__TAURI__.core;
 
 const logView = document.getElementById("log");
 const skipButton = document.getElementById("skip");
 const copyButton = document.getElementById("copy");
-const blackout = document.getElementById("blackout");
 
 const canSkip = new URLSearchParams(window.location.search).get("skip") === "1";
 if (canSkip) skipButton.hidden = false;
@@ -11,7 +15,7 @@ if (canSkip) skipButton.hidden = false;
 let copyTimer = null;
 
 function levelClass(line) {
-    if (line.includes("[GALAT]") || line.includes("[ERROR]")) return "is-error";
+    if (line.includes("[GAGAL]") || line.includes("[GALAT]") || line.includes("[ERROR]")) return "is-error";
     if (line.includes("[PERINGATAN]") || line.includes("[WARN]")) return "is-warn";
     return "";
 }
@@ -42,8 +46,7 @@ async function readLog() {
 skipButton.addEventListener("click", () => {
     skipButton.disabled = true;
     copyButton.disabled = true;
-    blackout.hidden = false;
-    window.setTimeout(() => window.location.replace("index.html"), 300);
+    window.location.replace("index.html");
 });
 
 copyButton.addEventListener("click", async () => {

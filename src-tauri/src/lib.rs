@@ -318,6 +318,14 @@ pub fn run() {
 
             logging::attach(app.handle());
 
+            if let Some(window) = app.get_webview_window("main") {
+                if let Ok(icon) =
+                    tauri::image::Image::from_bytes(include_bytes!("../icons/128x128.png"))
+                {
+                    let _ = window.set_icon(icon);
+                }
+            }
+
             let data_dir = match app.path().app_data_dir() {
                 Ok(path) => path,
                 Err(error) => {
@@ -447,6 +455,7 @@ pub fn run() {
             bridge_log_text,
             bridge_crash,
             bridge_reset_error,
+            open_external,
             restart_bridge
         ])
         .run(tauri::generate_context!())
@@ -481,6 +490,21 @@ fn bridge_crash(message: String) {
 #[tauri::command]
 fn bridge_reset_error() {
     logging::reset_crash();
+}
+
+#[tauri::command]
+fn open_external(url: String) {
+    let target = url.trim();
+    if !(target.starts_with("https://") || target.starts_with("http://")) {
+        return;
+    }
+
+    #[cfg(target_os = "windows")]
+    let _ = std::process::Command::new("explorer").arg(target).spawn();
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(target).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let _ = std::process::Command::new("xdg-open").arg(target).spawn();
 }
 
 #[tauri::command]

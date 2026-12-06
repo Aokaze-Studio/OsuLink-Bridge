@@ -2,6 +2,7 @@
   GNU Affero General Public License v3.0
   Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
 -->
+
 <!doctype html>
 <html lang="id">
     <head>
@@ -35,85 +36,114 @@
                     </button>
                     <span class="tab-indicator" aria-hidden="true"></span>
                 </nav>
+                <span class="app-name">OsuLink Bridge</span>
             </header>
             <main class="stage">
                 <section class="tab-panel" id="panel-devices" role="tabpanel" aria-labelledby="tab-devices">
-                    <article class="card devices-card">
-                        <header class="card-head">
-                            <div>
-                                <p class="eyebrow" data-i18n="devices.eyebrow">TERSIMPAN</p>
-                                <h2 data-i18n="devices.title">Perangkat</h2>
-                                <p class="section-lead" data-i18n="devices.lead">Semua HP yang pernah pairing dengan bridge ini.</p>
-                            </div>
-                        </header>
-                        <div class="list device-list" id="trusted-list">
-                            <p class="empty" data-i18n="devices.empty">Belum ada HP yang pairing.</p>
-                        </div>
-                    </article>
+                    <div class="section-head">
+                        <p class="eyebrow" data-i18n="devices.eyebrow">PERANGKAT</p>
+                        <h2 data-i18n="devices.title">Tersimpan</h2>
+                        <p class="section-lead" data-i18n="devices.lead">Semua perangkat yang pernah terhubung dengan Bridge.</p>
+                    </div>
+                    <div class="list device-list" id="trusted-list">
+                        <p class="empty" data-i18n="devices.empty">Belum ada perangkat yang terhubung.</p>
+                    </div>
                 </section>
                 <section class="tab-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
-                    <article class="card settings-card">
-                        <header class="card-head">
-                            <div>
-                                <p class="eyebrow" data-i18n="settings.eyebrow">SETTINGS</p>
-                                <h2 data-i18n="settings.title">Pengaturan bridge</h2>
-                            </div>
-                        </header>
-                        <div class="setting-row">
-                            <div class="setting-copy">
-                                <h3 data-i18n="settings.language">Bahasa</h3>
-                                <p data-i18n="settings.languageDescription">Pilih bahasa tampilan bridge.</p>
-                            </div>
-                            <label class="select">
-                                <select id="language" aria-label="Pilih bahasa" data-i18n-aria-label="settings.languageAria">
-                                    <option value="id">Bahasa Indonesia</option>
-                                    <option value="en">English (US)</option>
-                                    <option value="ja">日本語</option>
-                                </select>
-                            </label>
+                    <div class="section-head">
+                        <p class="eyebrow" data-i18n="settings.eyebrow">PENGATURAN</p>
+                        <h2 data-i18n="settings.title">Bridge</h2>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-copy">
+                            <h3 data-i18n="settings.language">Bahasa</h3>
+                            <p data-i18n="settings.languageDescription">Pilih bahasa tampilan bridge.</p>
                         </div>
-                        <div class="setting-row">
-                            <div class="setting-copy">
-                                <h3 data-i18n="settings.autostart">Auto start saat boot</h3>
-                                <p data-i18n="settings.autostartDescription">Jalankan bridge otomatis saat masuk ke desktop.</p>
-                            </div>
-                            <label class="switch"
-                                ><input type="checkbox" id="autostart" aria-label="Jalankan OsuLink Bridge saat boot" data-i18n-aria-label="settings.autostartAria" />
-                                <span class="switch-track" aria-hidden="true"></span
-                            ></label>
+                        <label class="select">
+                            <select id="language" aria-label="Pilih bahasa" data-i18n-aria-label="settings.languageAria">
+                                <option value="id">Bahasa Indonesia</option>
+                                <option value="en">English (US)</option>
+                                <option value="ja">日本語</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-copy">
+                            <h3 data-i18n="settings.autostart">Auto start saat boot</h3>
+                            <p data-i18n="settings.autostartDescription">Jalankan bridge otomatis saat masuk ke desktop.</p>
                         </div>
-                        <p class="setting-status" id="autostart-status" aria-live="polite"></p>
-                        <h3 class="settings-section-title" data-i18n="docs.eyebrow">DOKUMEN</h3>
-                        <div class="setting-row">
-                            <div class="setting-copy">
-                                <h3 data-i18n="docs.license">Lisensi</h3>
-                                <p data-i18n="docs.licenseDescription">Daftar lisensi paket yang dipakai Bridge.</p>
-                            </div>
-                            <button class="button" type="button" data-doc="assets/doc/license.html" data-i18n="docs.open">Buka</button>
+                        <label class="switch"
+                            ><input type="checkbox" id="autostart" aria-label="Jalankan OsuLink Bridge saat boot" data-i18n-aria-label="settings.autostartAria" />
+                            <span class="switch-track" aria-hidden="true"></span
+                        ></label>
+                    </div>
+                    <p class="setting-status" id="autostart-status" aria-live="polite"></p>
+                    <h3 class="settings-section-title" data-i18n="community.title">KOMUNITAS</h3>
+                    <div class="setting-row">
+                        <div class="setting-copy">
+                            <h3 data-i18n="community.discord">Discord</h3>
+                            <p>discord.gg/sRjmAexq4k</p>
                         </div>
-                        <div class="setting-row">
-                            <div class="setting-copy">
-                                <h3 data-i18n="docs.contributor">Kontributor</h3>
-                                <p data-i18n="docs.contributorDescription">Orang-orang yang ikut mengembangkan Bridge.</p>
-                            </div>
-                            <button class="button" type="button" data-doc="assets/doc/contributor.html" data-i18n="docs.open">Buka</button>
+                        <button
+                            class="button"
+                            type="button"
+                            data-external="https://discord.gg/sRjmAexq4k"
+                            data-i18n="docs.open"
+                        >
+                            Buka
+                        </button>
+                    </div>
+                    <div class="setting-row">
+                        <div class="setting-copy">
+                            <h3 data-i18n="community.telegram">Telegram</h3>
+                            <p>t.me/osulink</p>
                         </div>
-                        <div class="setting-row">
-                            <div class="setting-copy">
-                                <h3 data-i18n="docs.source">Sumber data</h3>
-                                <p data-i18n="docs.sourceDescription">Layanan dan sumber data yang dipakai Bridge.</p>
-                            </div>
-                            <button class="button" type="button" data-doc="assets/doc/source.html" data-i18n="docs.open">Buka</button>
-                        </div>
-                    </article>
+                        <button
+                            class="button"
+                            type="button"
+                            data-external="https://t.me/osulink"
+                            data-i18n="docs.open"
+                        >
+                            Buka
+                        </button>
+                    </div>
                 </section>
             </main>
+            <footer class="statusbar">
+                <button
+                    class="doc-link"
+                    type="button"
+                    data-doc="assets/doc/license.html"
+                    data-doc-label="docs.license"
+                    data-i18n="docs.license"
+                >
+                    Lisensi
+                </button>
+                <button
+                    class="doc-link"
+                    type="button"
+                    data-doc="assets/doc/contributor.html"
+                    data-doc-label="docs.contributor"
+                    data-i18n="docs.contributor"
+                >
+                    Kontributor
+                </button>
+                <button
+                    class="doc-link"
+                    type="button"
+                    data-doc="assets/doc/source.html"
+                    data-doc-label="docs.source"
+                    data-i18n="docs.source"
+                >
+                    Sumber data
+                </button>
+            </footer>
         </div>
         <div class="modal-overlay" id="pending-card" hidden>
             <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pending-title">
                 <header class="modal-head">
-                    <p class="eyebrow" data-i18n="pending.eyebrow">PERMINTAAN PAIRING</p>
-                    <h3 class="modal-title" id="pending-title" data-i18n="pending.title">Setujui pairing</h3>
+                    <p class="eyebrow" data-i18n="pending.eyebrow">PERMINTAAN KONEKSI</p>
+                    <h3 class="modal-title" id="pending-title" data-i18n="pending.title">Setujui Koneksi</h3>
                 </header>
                 <div class="modal-list" id="pending-list"></div>
             </div>
@@ -133,36 +163,41 @@
         </div>
         <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
         <div
-            class="doc-viewer"
+            class="doc-dialog"
             id="doc-viewer"
             role="dialog"
             aria-modal="true"
-            aria-label="Pratinjau dokumen"
-            data-i18n-aria-label="docs.viewerAria"
+            aria-labelledby="doc-title"
             hidden
         >
-            <div class="doc-viewer-bar">
-                <button
-                    class="doc-viewer-close"
-                    type="button"
-                    id="doc-viewer-close"
-                    aria-label="Tutup pratinjau"
-                    data-i18n-aria-label="docs.close"
-                >
-                    <span class="close-icon" aria-hidden="true"></span>
-                </button>
+            <div class="doc-window">
+                <header class="doc-head">
+                    <h3 class="doc-title" id="doc-title" data-i18n="docs.viewerAria">Pratinjau dokumen</h3>
+                </header>
+                <iframe
+                    class="doc-frame"
+                    id="doc-viewer-frame"
+                    src="about:blank"
+                    title="Pratinjau dokumen"
+                    data-i18n-title="docs.viewerAria"
+                ></iframe>
+                <footer class="doc-foot">
+                    <button
+                        class="button"
+                        type="button"
+                        id="doc-viewer-close"
+                        data-i18n="settings.close"
+                        aria-label="Tutup pratinjau"
+                        data-i18n-aria-label="docs.close"
+                    >
+                        Tutup
+                    </button>
+                </footer>
             </div>
-            <iframe
-                class="doc-viewer-frame"
-                id="doc-viewer-frame"
-                src="about:blank"
-                title="Pratinjau dokumen"
-                data-i18n-title="docs.viewerAria"
-            ></iframe>
         </div>
         <div class="loading-screen" id="loading-screen" role="status" aria-live="polite">
-            <span class="spinner spinner-large" aria-hidden="true"></span>
-            <span class="loading-label" data-i18n="app.loading">Menyiapkan bridge…</span>
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="loading-label" data-i18n="app.loading">Menyiapkan…</span>
         </div>
     </body>
 </html>

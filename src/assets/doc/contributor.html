@@ -2,13 +2,72 @@
   GNU Affero General Public License v3.0
   Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
 -->
+
 <!doctype html>
 <html lang="en">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+        <style>
+            body {
+                background-color: #ffffff;
+                color: #000000;
+                font-size: 84%;
+                max-width: 1020px;
+                margin: 0;
+                padding: 8px;
+            }
+            .group-title {
+                margin: 16px 0 0;
+                font-weight: bold;
+            }
+            .entry {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-top: 8px;
+                padding: 6px 10px;
+                border-radius: 5px;
+                background-color: #c3d9ff;
+            }
+            .avatar {
+                flex: none;
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                object-fit: cover;
+            }
+            .entry-main {
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+            .entry-main .title {
+                font-size: 110%;
+                font-weight: bold;
+                overflow: hidden;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+            }
+            .entry-main .meta {
+                color: #333333;
+                font-size: 90%;
+                overflow: hidden;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+            }
+            .open {
+                margin-left: auto;
+                color: blue;
+                text-decoration: underline;
+                white-space: nowrap;
+            }
+            a {
+                color: blue;
+            }
+        </style>
     </head>
-    <body style="background:#fff;color:#000;font-size:84%;margin:0;padding:8px;max-width:1020px;">
+    <body>
         <div id="contributors-list"></div>
         <script>
             (function () {
@@ -26,38 +85,44 @@
                         }
                         people.forEach(function (person) {
                             var username = String(person.username || "");
-                            var row = document.createElement("p");
-                            row.style.cssText = "display:flex;align-items:center;gap:8px;margin:6px 0 0;";
+                            var name = String(person.name || "");
+                            var label = String(person.label || "");
+
+                            var row = document.createElement("div");
+                            row.className = "entry";
 
                             var avatar = document.createElement("img");
+                            avatar.className = "avatar";
                             avatar.src = "https://github.com/" + username + ".png";
                             avatar.alt = username;
-                            avatar.style.cssText = "width:32px;height:32px;border-radius:50%;object-fit:cover;";
                             avatar.onerror = function () {
                                 avatar.style.visibility = "hidden";
                             };
-                            row.appendChild(avatar);
 
-                            var link = document.createElement("a");
-                            link.href = String(person.github || "");
-                            link.target = "_blank";
-                            link.rel = "noopener noreferrer";
-                            link.textContent = username;
-                            row.appendChild(link);
+                            var main = document.createElement("div");
+                            main.className = "entry-main";
 
-                            var name = String(person.name || "");
-                            if (name) {
-                                var fullName = document.createElement("span");
-                                fullName.textContent = " - " + name;
-                                row.appendChild(fullName);
+                            var title = document.createElement("span");
+                            title.className = "title";
+                            title.textContent = username;
+                            main.appendChild(title);
+
+                            var metaText = [name, label ? "(" + label + ")" : ""].filter(Boolean).join(" ");
+                            if (metaText) {
+                                var meta = document.createElement("span");
+                                meta.className = "meta";
+                                meta.textContent = metaText;
+                                main.appendChild(meta);
                             }
-                            var label = String(person.label || "");
-                            if (label) {
-                                var tag = document.createElement("span");
-                                tag.style.cssText = "font-size:85%;";
-                                tag.textContent = " (" + label + ")";
-                                row.appendChild(tag);
-                            }
+
+                            var open = document.createElement("a");
+                            open.className = "open";
+                            open.href = String(person.github || "");
+                            open.target = "_blank";
+                            open.rel = "noopener noreferrer";
+                            open.textContent = "open >";
+
+                            row.append(avatar, main, open);
                             list.appendChild(row);
                         });
                     })

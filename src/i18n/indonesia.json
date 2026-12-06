@@ -79,5 +79,10 @@
     "open": "Buka",
     "viewerAria": "Pratinjau dokumen",
     "close": "Tutup pratinjau"
+  },
+  "community": {
+    "title": "KOMUNITAS",
+    "discord": "Discord",
+    "telegram": "Telegram"
   }
 }

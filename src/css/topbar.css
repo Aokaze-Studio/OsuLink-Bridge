@@ -1,132 +1,84 @@
+/*
+ * GNU Affero General Public License v3.0
+ * Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
+ */
+
 .topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 26px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 42px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-chrome);
 }
 
-.eyebrow {
-  margin: 0 0 2px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--pink);
+.app-name {
+    color: var(--faint);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .tabs {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  background: transparent;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 100%;
 }
 
 .tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 20px 11px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: color 160ms ease;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .tab:hover {
-  color: var(--pink);
+    color: var(--text);
 }
 
 .tab.is-active {
-  color: var(--pink);
-  background: transparent;
+    color: var(--text);
 }
 
 .tab:focus-visible {
-  outline: 2px solid var(--pink);
-  outline-offset: 2px;
+    outline: 2px solid var(--pink);
+    outline-offset: -2px;
 }
 
 .tab-label {
-  position: relative;
-  z-index: 1;
+    position: relative;
+    z-index: 1;
 }
 
 .tab-indicator {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 0;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--pink);
-  pointer-events: none;
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--pink);
+    pointer-events: none;
 }
 
-.tabs.is-ready .tab-indicator {
-  transition:
-    width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.tab-badge {
-  display: inline-grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--pink);
-  color: #2b0b19;
-  font-size: 10px;
-  font-weight: 800;
-}
-
-.icon-button {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border-radius: 13px;
-  border: 1px solid var(--line);
-  background: rgba(33, 23, 32, 0.72);
-  color: var(--muted);
-  cursor: pointer;
-  transition:
-    color 160ms ease,
-    border-color 160ms ease,
-    background 160ms ease,
-    transform 160ms ease;
-}
-
-.icon-button:hover {
-  color: var(--text);
-  border-color: var(--pink-line);
-  background: var(--panel-soft);
-}
-
-.icon-button:active {
-  transform: scale(0.95);
-}
-
-.icon-button:focus-visible {
-  outline: 2px solid var(--pink);
-  outline-offset: 2px;
-}
-
-
-.close-icon {
-  width: 16px;
-  height: 16px;
-  background: currentColor;
-  -webkit-mask: url("../assets/close.svg") center / contain no-repeat;
-  mask: url("../assets/close.svg") center / contain no-repeat;
+.eyebrow {
+    margin: 0 0 2px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--pink);
 }

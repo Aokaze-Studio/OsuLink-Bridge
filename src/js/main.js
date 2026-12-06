@@ -1,3 +1,8 @@
+/*
+ * GNU Affero General Public License v3.0
+ * Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
+ */
+
 const { invoke } = window.__TAURI__.core;
 
 function sendLog(level, scope, error) {
@@ -31,6 +36,7 @@ const languageSelect = $("#language");
 const docViewer = $("#doc-viewer");
 const docFrame = $("#doc-viewer-frame");
 const docClose = $("#doc-viewer-close");
+const docTitle = $("#doc-title");
 
 const state = { link: null, tab: "devices" };
 const rendered = { trusted: "", pendingStructure: "" };
@@ -172,14 +178,13 @@ function showToast(message, tone = "") {
 
 function moveTabIndicator() {
     const activeTab = $(".tab.is-active");
-    const activeLabel = activeTab?.querySelector(".tab-label");
     const indicator = $(".tab-indicator");
-    if (!(tabs && activeTab && activeLabel && indicator)) return;
+    if (!(tabs && activeTab && indicator)) return;
 
     const tabsRect = tabs.getBoundingClientRect();
-    const labelRect = activeLabel.getBoundingClientRect();
-    indicator.style.width = `${labelRect.width}px`;
-    indicator.style.transform = `translateX(${labelRect.left - tabsRect.left}px)`;
+    const tabRect = activeTab.getBoundingClientRect();
+    indicator.style.width = `${tabRect.width}px`;
+    indicator.style.transform = `translateX(${tabRect.left - tabsRect.left}px)`;
 }
 
 function animatePanel(panel) {
@@ -373,10 +378,36 @@ function closeUnpairConfirm() {
     if (card) card.hidden = true;
 }
 
-function openDocViewer(path) {
+function openExternal(url) {
+    if (!url) return;
+    invoke("open_external", { url }).catch((error) => sendLog("error", "buka tautan", error));
+}
+
+function bindDocLinks() {
+    let frameDocument;
+    try {
+        frameDocument = docFrame?.contentDocument;
+    } catch (error) {
+        return;
+    }
+    if (!frameDocument) return;
+
+    frameDocument.addEventListener("click", (event) => {
+        const anchor = event.target.closest("a[href]");
+        if (!anchor) return;
+        event.preventDefault();
+        openExternal(anchor.getAttribute("href"));
+    });
+}
+
+function openDocViewer(path, labelKey) {
     if (!docViewer || !docFrame || !path) return;
 
     lastDocTrigger = document.activeElement;
+    if (docTitle) {
+        docTitle.dataset.i18n = labelKey || "docs.viewerAria";
+        docTitle.textContent = t(docTitle.dataset.i18n);
+    }
     docFrame.src = path;
     docViewer.hidden = false;
     document.body.classList.add("is-doc-viewer-open");
@@ -457,8 +488,11 @@ function bindEvents() {
     document.fonts?.ready.then(moveTabIndicator);
 
     document.addEventListener("click", (event) => {
+        const externalButton = event.target.closest("[data-external]");
+        if (externalButton) return void openExternal(externalButton.dataset.external);
+
         const docButton = event.target.closest("[data-doc]");
-        if (docButton) return void openDocViewer(docButton.dataset.doc);
+        if (docButton) return void openDocViewer(docButton.dataset.doc, docButton.dataset.docLabel);
 
         const acceptButton = event.target.closest("[data-pair-accept]");
         if (acceptButton) return void handlePairDecision(acceptButton.dataset.pairAccept, true);
@@ -471,6 +505,7 @@ function bindEvents() {
     });
 
     docClose?.addEventListener("click", closeDocViewer);
+    docFrame?.addEventListener("load", bindDocLinks);
     $("#confirm-cancel").addEventListener("click", closeUnpairConfirm);
     $("#confirm-accept").addEventListener("click", () => {
         const deviceId = pendingUnpair;
@@ -519,7 +554,7 @@ async function init() {
     moveTabIndicator();
     void tabs.offsetWidth;
     tabs.classList.add("is-ready");
-    loadingScreen.classList.add("is-hidden");
+    loadingScreen.hidden = true;
     app.classList.add("is-ready");
     app.setAttribute("aria-busy", "false");
     pollTimer = window.setInterval(poll, 1500);

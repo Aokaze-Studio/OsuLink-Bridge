@@ -1,16 +1,9 @@
 #!/usr/bin/env node
 /*
- * Catatan commit untuk GitHub Release.
- *
- * Mode:
- *   generate --repo owner/repo [--previous-tag TAG] [--previous-commit SHA]
- *            [--since ISO_DATE] [--output FILE] [--hashes FILE]
- *   merge    --base FILE --block FILE [--output FILE]
- *   verify   --body FILE --hashes FILE
- *
- * Blok yang dihasilkan memakai penanda HTML supaya bisa diganti saat workflow
- * dijalankan ulang tanpa menghapus teks rilis yang diedit manual.
+ * GNU Affero General Public License v3.0
+ * Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
  */
+
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";

@@ -10,10 +10,10 @@
     "windows": [
       {
         "title": "OsuLink Bridge",
-        "width": 1040,
-        "height": 720,
-        "minWidth": 860,
-        "minHeight": 600,
+        "width": 760,
+        "height": 540,
+        "minWidth": 620,
+        "minHeight": 420,
         "center": true,
         "visible": false
       }

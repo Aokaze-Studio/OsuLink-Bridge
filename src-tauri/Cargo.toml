@@ -1,6 +1,6 @@
 [package]
 name = "net-aokaze-osulink"
-version = "0.0.1"
+version = "0.0.2"
 description = "OsuLink Bridge — Remote download dan impor beatmap juga skin untuk Osu!"
 authors = ["Aokaze Studio"]
 License = "AGPL-3.0-only"
@@ -19,7 +19,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon"] }
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-autostart = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-notification = "2"

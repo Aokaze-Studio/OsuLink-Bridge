@@ -1,83 +1,63 @@
+/*
+ * GNU Affero General Public License v3.0
+ * Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
+ */
+
 :root {
     color-scheme: dark;
-    --bg: #140d12;
-    --panel: #211720;
-    --panel-soft: #271b25;
-    --line: #3a2733;
-    --line-soft: #2e2029;
-    --text: #f8eef4;
-    --muted: #b9a0ae;
-    --faint: #8d7683;
+    --bg: #161016;
+    --bg-chrome: #1b1419;
+    --bg-raised: #221a20;
+    --line: #32242c;
+    --line-strong: #42303a;
+    --text: #f4eaf0;
+    --muted: #b6a1ac;
+    --faint: #8c7683;
     --pink: #ff66aa;
     --pink-strong: #ff4f9d;
     --pink-soft: rgba(255, 102, 170, 0.12);
-    --pink-line: rgba(255, 102, 170, 0.4);
+    --pink-line: rgba(255, 102, 170, 0.42);
     --green: #6fdc9c;
-    --green-soft: rgba(111, 220, 156, 0.12);
     --red: #ff8a8a;
     --amber: #ffc46b;
-    --radius-lg: 22px;
-    --radius: 16px;
-    --radius-sm: 11px;
     --font: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
+
 * {
     box-sizing: border-box;
 }
+
 [hidden] {
     display: none !important;
 }
-.is-hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
+
+html,
+body {
+    height: 100%;
 }
-body,
-html {
-    min-height: 100%;
-}
+
 body {
     margin: 0;
     font-family: var(--font);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 1.45;
     color: var(--text);
-    background:
-        radial-gradient(900px 560px at 72% -12%, rgba(255, 102, 170, 0.14), transparent 62%),
-        radial-gradient(700px 520px at -10% 110%, rgba(126, 87, 194, 0.1), transparent 58%), var(--bg);
+    background: var(--bg);
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow: hidden;
 }
+
+body.is-doc-viewer-open {
+    overflow: hidden;
+}
+
 ::selection {
-    background: rgba(255, 102, 170, 0.28);
+    background: var(--pink-soft);
 }
+
 .page {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 26px 32px 20px;
-}
-.page > .topbar,
-.page > .stage {
-    opacity: 0;
-    transform: translateY(10px);
-}
-.page.is-ready > .topbar,
-.page.is-ready > .stage {
-    animation: page-enter 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.page.is-ready > .stage {
-    animation-delay: 60ms;
-}
-@keyframes page-enter {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
+    height: 100vh;
+    overflow: hidden;
 }
